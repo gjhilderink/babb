@@ -113,7 +113,15 @@
             @if ($rij['gemarkeerd']->isNotEmpty())
             <tr x-show="open" x-cloak class="bg-gray-50">
                 <td colspan="{{ $metReservering ? 9 : 6 }}" class="px-5 py-3">
-                    <div class="text-xs font-semibold text-gray-600 mb-2">Als overgemaakt gemarkeerd – seizoen {{ Seizoen::label($rij['jaar']) }}</div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div class="text-xs font-semibold text-gray-600">Als overgemaakt gemarkeerd – seizoen {{ Seizoen::label($rij['jaar']) }}</div>
+                        <form method="POST" action="{{ route('lidmaatschap-afdrachten.jaar-ongedaan', $soort) }}"
+                              onsubmit="return confirm('Alle {{ $rij['gemarkeerd']->count() }} markering(en) overgemaakt voor seizoen {{ Seizoen::label($rij['jaar']) }} wissen? De bedragen worden daarna weer berekend op basis van het pakket.')">
+                            @csrf @method('DELETE')
+                            <input type="hidden" name="jaar" value="{{ $rij['jaar'] }}">
+                            <button type="submit" class="text-xs text-red-600 hover:underline font-medium">Markeringen wissen</button>
+                        </form>
+                    </div>
                     <table class="min-w-full text-xs">
                         <thead>
                             <tr class="text-gray-500">
