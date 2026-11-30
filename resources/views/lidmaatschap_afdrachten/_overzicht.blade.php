@@ -41,7 +41,15 @@
         <tbody class="divide-y divide-gray-100">
             @foreach ($overzicht as $rij)
             <tr class="hover:bg-gray-50">
-                <td class="px-5 py-3 whitespace-nowrap"><span class="font-medium text-gray-900">{{ $rij['jaar'] }}</span> <span class="text-xs text-gray-500">seizoen {{ Seizoen::label($rij['jaar']) }}</span></td>
+                <td class="px-5 py-3 whitespace-nowrap">
+                    <span class="font-medium text-gray-900">{{ $rij['jaar'] }}</span> <span class="text-xs text-gray-500">seizoen {{ Seizoen::label($rij['jaar']) }}</span>
+                    <a href="{{ route('lidmaatschap-afdrachten.leden-pdf', [$soort, $rij['jaar']]) }}"
+                       title="Ledenlijst seizoen {{ Seizoen::label($rij['jaar']) }} downloaden (PDF)"
+                       class="ml-2 inline-flex items-center gap-1 text-xs text-bb-green-600 hover:underline font-medium">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+                        Leden (PDF)
+                    </a>
+                </td>
                 <td class="px-5 py-3 text-right text-gray-600">{{ $rij['aantal'] }}</td>
                 <td class="px-5 py-3 text-right whitespace-nowrap">{{ $euro($rij['totaal']) }}</td>
                 @if ($metReservering)

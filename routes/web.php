@@ -72,6 +72,8 @@ Route::middleware('auth')->group(function () {
             ->whereIn('soort', ['sponsorcommissie', 'bonboys'])->name('lidmaatschap-afdrachten.jaar-ongedaan');
         Route::put('lidmaatschap-afdrachten/{soort}/bestemming', [LidmaatschapAfdrachtController::class, 'bestemming'])
             ->whereIn('soort', ['sponsorcommissie', 'bonboys'])->name('lidmaatschap-afdrachten.bestemming');
+        Route::get('lidmaatschap-afdrachten/{soort}/{jaar}/leden-pdf', [LidmaatschapAfdrachtController::class, 'ledenPdf'])
+            ->whereIn('soort', ['sponsorcommissie', 'bonboys'])->whereNumber('jaar')->name('lidmaatschap-afdrachten.leden-pdf');
 
         Route::resource('declaraties', DeclaratiesController::class)->except('show')->parameters(['declaraties' => 'declaratie']);
         Route::patch('declaraties/{declaratie}/status', [DeclaratiesController::class, 'updateStatus'])->name('declaraties.status');
