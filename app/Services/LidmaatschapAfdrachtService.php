@@ -66,6 +66,9 @@ class LidmaatschapAfdrachtService
                 // Datum waarop het jaar (laatste lid) is overgemaakt
                 'overgemaakt_op' => $r->pluck('overgemaakt_op')->filter()->max(),
                 'bestemming'     => $bestemmingen->get($j),
+                // Leden die als overgemaakt zijn vastgelegd, met bedrag en datum (voor de uitklapregel)
+                'gemarkeerd'        => $r->whereNotNull('overgemaakt_op')->values(),
+                'overgemaakt_bruto' => $overgemaaktBruto,
             ];
         });
     }

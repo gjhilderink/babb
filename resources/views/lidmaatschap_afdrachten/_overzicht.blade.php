@@ -38,8 +38,8 @@
                 @endif
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100">
-            @foreach ($overzicht as $rij)
+        @foreach ($overzicht as $rij)
+        <tbody class="divide-y divide-gray-100 border-t border-gray-100" x-data="{ open: false }">
             <tr class="hover:bg-gray-50">
                 <td class="px-5 py-3 whitespace-nowrap">
                     <span class="font-medium text-gray-900">{{ $rij['jaar'] }}</span> <span class="text-xs text-gray-500">seizoen {{ Seizoen::label($rij['jaar']) }}</span>
@@ -56,7 +56,14 @@
                 <td class="px-5 py-3 text-right whitespace-nowrap text-gray-600">{{ $rij['reservering'] > 0 ? '− '.$euro($rij['reservering']) : '—' }}</td>
                 <td class="px-5 py-3 text-right whitespace-nowrap font-semibold">{{ $euro($rij['af_te_dragen']) }}</td>
                 @endif
-                <td class="px-5 py-3 text-right whitespace-nowrap text-green-600">{{ $euro($rij['overgemaakt']) }}</td>
+                <td class="px-5 py-3 text-right whitespace-nowrap text-green-600">
+                    {{ $euro($rij['overgemaakt']) }}
+                    @if ($rij['gemarkeerd']->isNotEmpty())
+                        <button type="button" @click="open = !open" class="block ml-auto text-xs text-bb-green-600 hover:underline font-medium">
+                            <span x-text="open ? 'Verberg leden' : 'Toon {{ $rij['gemarkeerd']->count() }} {{ $rij['gemarkeerd']->count() === 1 ? 'lid' : 'leden' }}'"></span>
+                        </button>
+                    @endif
+                </td>
                 <td class="px-5 py-3 text-right whitespace-nowrap text-orange-500">{{ $euro($rij['open']) }}</td>
                 <td class="px-5 py-3">
                     @if ($rij['aantal'] === 0)
@@ -103,8 +110,51 @@
                 </td>
                 @endif
             </tr>
-            @endforeach
+            @if ($rij['gemarkeerd']->isNotEmpty())
+            <tr x-show="open" x-cloak class="bg-gray-50">
+                <td colspan="{{ $metReservering ? 9 : 6 }}" class="px-5 py-3">
+                    <div class="text-xs font-semibold text-gray-600 mb-2">Als overgemaakt gemarkeerd – seizoen {{ Seizoen::label($rij['jaar']) }}</div>
+                    <table class="min-w-full text-xs">
+                        <thead>
+                            <tr class="text-gray-500">
+                                <th class="py-1 pr-4 text-left font-medium">Lid</th>
+                                <th class="py-1 pr-4 text-left font-medium">Bedrijf</th>
+                                <th class="py-1 pr-4 text-left font-medium">Pakket</th>
+                                <th class="py-1 pr-4 text-right font-medium">Bedrag</th>
+                                <th class="py-1 text-left font-medium">Overgemaakt op</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            @foreach ($rij['gemarkeerd'] as $regel)
+                            <tr>
+                                <td class="py-1 pr-4"><a href="{{ route('members.show', $regel['member']) }}" class="text-gray-900 hover:underline">{{ $regel['member']->last_name }}, {{ $regel['member']->first_name }}</a></td>
+                                <td class="py-1 pr-4 text-gray-600">{{ $regel['member']->company_name }}</td>
+                                <td class="py-1 pr-4 text-gray-600">{{ $regel['pakket'] ?? '—' }}</td>
+                                <td class="py-1 pr-4 text-right whitespace-nowrap">{{ $euro($regel['bedrag']) }}</td>
+                                <td class="py-1 whitespace-nowrap">{{ $regel['overgemaakt_op']->format('d-m-Y') }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                        <tfoot class="font-semibold">
+                            <tr class="border-t border-gray-300">
+                                <td colspan="3" class="py-1 pr-4">Totaal gemarkeerd</td>
+                                <td class="py-1 pr-4 text-right whitespace-nowrap">{{ $euro($rij['overgemaakt_bruto']) }}</td>
+                                <td></td>
+                            </tr>
+                            @if ($metReservering && $rij['reservering'] > 0)
+                            <tr class="font-normal text-gray-600">
+                                <td colspan="3" class="py-1 pr-4">Min reservering → overgemaakt</td>
+                                <td class="py-1 pr-4 text-right whitespace-nowrap">{{ $euro($rij['overgemaakt']) }}</td>
+                                <td></td>
+                            </tr>
+                            @endif
+                        </tfoot>
+                    </table>
+                </td>
+            </tr>
+            @endif
         </tbody>
+        @endforeach
     </table>
     </div>
 </div>
