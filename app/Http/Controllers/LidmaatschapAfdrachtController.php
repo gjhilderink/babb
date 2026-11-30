@@ -80,25 +80,23 @@ class LidmaatschapAfdrachtController extends Controller
     }
 
     /**
-     * PDF met de leden van een seizoen: wie meetelt voor deze afdracht en wie
-     * via de andere afdracht (Bonboys of sponsorcommissie) al loopt.
+     * PDF met de leden van een seizoen: wie meetelt voor deze afdracht en welke
+     * actieve leden geen afdracht van deze soort hebben (bij sponsorcommissie:
+     * die lopen via de Bonboys).
      */
     public function ledenPdf(string $soort, int $jaar): Response
     {
         abort_unless($jaar >= 2000 && $jaar <= 2100, 404);
 
-        $andereSoort = $soort === 'bonboys' ? 'sponsorcommissie' : 'bonboys';
-
         $regels       = $this->service->regelsVoorJaar($soort, $jaar);
-        $andereRegels = $this->service->regelsVoorJaar($andereSoort, $jaar);
+        $zonder       = $this->service->ledenZonderAfdracht($soort, $jaar);
         $samenvatting = $this->service->overzichtPerJaar($soort)->firstWhere('jaar', $jaar);
 
         $pdf = Pdf::loadView('lidmaatschap_afdrachten.leden_pdf', [
             'soort'        => $soort,
-            'andereSoort'  => $andereSoort,
             'jaar'         => $jaar,
             'regels'       => $regels,
-            'andereRegels' => $andereRegels,
+            'zonder'       => $zonder,
             'samenvatting' => $samenvatting,
         ]);
 

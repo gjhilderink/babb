@@ -1,18 +1,17 @@
 {{--
-    PDF: leden van een seizoen die meetellen voor de afdracht ($soort) en leden
-    die via de andere afdracht ($andereSoort) lopen.
+    PDF: leden van een seizoen die meetellen voor de afdracht ($soort) en de
+    actieve leden zonder afdracht van deze soort ($zonder).
 --}}
 @use('App\Support\Seizoen')
 @php
-    $euro   = fn ($b) => '€ '.number_format($b, 2, ',', '.');
-    $naam   = ['sponsorcommissie' => 'sponsorcommissie', 'bonboys' => 'Bonboys'];
-    $inBeide = $regels->pluck('member.id')->intersect($andereRegels->pluck('member.id'));
+    $euro = fn ($b) => '€ '.number_format($b, 2, ',', '.');
+    $naam = ['sponsorcommissie' => 'sponsorcommissie', 'bonboys' => 'Bonboys'][$soort];
 @endphp
 <!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
-    <title>Afdracht {{ $naam[$soort] }} – seizoen {{ Seizoen::label($jaar) }}</title>
+    <title>Afdracht {{ $naam }} – seizoen {{ Seizoen::label($jaar) }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1f2937; }
         h1 { font-size: 18px; margin: 0 0 4px; }
@@ -29,12 +28,13 @@
     </style>
 </head>
 <body>
-    <h1>Afdracht {{ $naam[$soort] }}</h1>
+    <h1>Afdracht {{ $naam }}</h1>
     <div class="sub">Seizoen {{ Seizoen::label($jaar) }} ({{ Seizoen::begin($jaar)->format('d-m-Y') }} t/m {{ Seizoen::eind($jaar)->format('d-m-Y') }})</div>
 
     @if ($samenvatting)
     <table class="samenvatting" style="width:auto">
         <tr><td>Leden die meetellen</td><td class="r">{{ $samenvatting['aantal'] }}</td></tr>
+        <tr><td>Leden zonder afdracht {{ $naam }}</td><td class="r">{{ $zonder->count() }}</td></tr>
         <tr><td>Totaal</td><td class="r">{{ $euro($samenvatting['totaal']) }}</td></tr>
         @if ($soort === 'bonboys' && $samenvatting['reservering'] > 0)
         <tr><td>Reservering</td><td class="r">− {{ $euro($samenvatting['reservering']) }}</td></tr>
@@ -45,46 +45,63 @@
     </table>
     @endif
 
-    @foreach ([
-        ['titel' => 'Telt mee voor de afdracht '.$naam[$soort], 'regels' => $regels],
-        ['titel' => 'Loopt via de '.$naam[$andereSoort], 'regels' => $andereRegels],
-    ] as $blok)
-        <h2>{{ $blok['titel'] }} ({{ $blok['regels']->count() }})</h2>
-        @if ($blok['regels']->isEmpty())
-            <div class="leeg">Geen leden.</div>
-        @else
-        <table>
-            <thead>
-                <tr>
-                    <th style="width:24px">#</th>
-                    <th>Lid</th>
-                    <th>Bedrijf</th>
-                    <th>Pakket</th>
-                    <th class="r">Bedrag</th>
-                    <th>Overgemaakt</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach ($blok['regels'] as $i => $regel)
-                <tr>
-                    <td>{{ $i + 1 }}</td>
-                    <td>{{ $regel['member']->last_name }}, {{ $regel['member']->first_name }}@if ($inBeide->contains($regel['member']->id)) *@endif</td>
-                    <td>{{ $regel['member']->company_name }}</td>
-                    <td>{{ $regel['pakket'] }}</td>
-                    <td class="r">{{ $euro($regel['bedrag']) }}</td>
-                    <td>{{ $regel['overgemaakt_op']?->format('d-m-Y') ?? '—' }}</td>
-                </tr>
-                @endforeach
-            </tbody>
-            <tfoot>
-                <tr><td></td><td colspan="3">Totaal</td><td class="r">{{ $euro($blok['regels']->sum('bedrag')) }}</td><td></td></tr>
-            </tfoot>
-        </table>
-        @endif
-    @endforeach
+    <h2>Telt mee voor de afdracht {{ $naam }} ({{ $regels->count() }})</h2>
+    @if ($regels->isEmpty())
+        <div class="leeg">Geen leden.</div>
+    @else
+    <table>
+        <thead>
+            <tr>
+                <th style="width:24px">#</th>
+                <th>Lid</th>
+                <th>Bedrijf</th>
+                <th>Pakket</th>
+                <th class="r">Bedrag</th>
+                <th>Overgemaakt</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($regels as $i => $regel)
+            <tr>
+                <td>{{ $i + 1 }}</td>
+                <td>{{ $regel['member']->last_name }}, {{ $regel['member']->first_name }}</td>
+                <td>{{ $regel['member']->company_name }}</td>
+                <td>{{ $regel['pakket'] }}</td>
+                <td class="r">{{ $euro($regel['bedrag']) }}</td>
+                <td>{{ $regel['overgemaakt_op']?->format('d-m-Y') ?? '—' }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+        <tfoot>
+            <tr><td></td><td colspan="3">Totaal</td><td class="r">{{ $euro($regels->sum('bedrag')) }}</td><td></td></tr>
+        </tfoot>
+    </table>
+    @endif
 
-    @if ($inBeide->isNotEmpty())
-        <div class="sub" style="margin-top:12px">* Lid staat in beide lijsten: het pakket heeft zowel een afdracht sponsorcommissie als Bonboys.</div>
+    <h2>Geen afdracht {{ $naam }}@if ($soort === 'sponsorcommissie') – loopt via de Bonboys @endif ({{ $zonder->count() }})</h2>
+    @if ($zonder->isEmpty())
+        <div class="leeg">Geen leden.</div>
+    @else
+    <table>
+        <thead>
+            <tr>
+                <th style="width:24px">#</th>
+                <th>Lid</th>
+                <th>Bedrijf</th>
+                <th>Pakket</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($zonder as $i => $member)
+            <tr>
+                <td>{{ $i + 1 }}</td>
+                <td>{{ $member->last_name }}, {{ $member->first_name }}</td>
+                <td>{{ $member->company_name }}</td>
+                <td>{{ $member->membershipType?->name ?? '—' }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
     @endif
 
     <div class="footer">Gegenereerd op {{ now()->format('d-m-Y H:i') }}</div>

@@ -87,20 +87,36 @@ class LidmaatschapAfdrachtService
      */
     public function contributiesVoorJaar(int $jaar): array
     {
-        [$begin, $eind] = Seizoen::periode($jaar);
-
-        $leden = Member::with('membershipType.prijzen')
-            ->where('status', 'active')
-            ->whereNotNull('membership_type_id')
-            ->whereHas('membershipType')
-            ->where(fn ($q) => $q->whereNull('membership_start')->orWhere('membership_start', '<=', $eind))
-            ->where(fn ($q) => $q->whereNull('membership_end')->orWhere('membership_end', '>=', $begin))
-            ->get();
+        $leden = $this->actieveLedenVoorJaar($jaar)->filter(fn (Member $m) => $m->membershipType !== null);
 
         return [
             'aantal' => $leden->count(),
             'totaal' => (float) $leden->sum(fn (Member $m) => $m->membershipType->prijsVoorJaar($jaar)),
         ];
+    }
+
+    /** Actieve leden van wie het lidmaatschap het seizoen overlapt, gesorteerd op achternaam. */
+    public function actieveLedenVoorJaar(int $jaar): Collection
+    {
+        [$begin, $eind] = Seizoen::periode($jaar);
+
+        return Member::with('membershipType.prijzen')
+            ->where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('membership_start')->orWhere('membership_start', '<=', $eind))
+            ->where(fn ($q) => $q->whereNull('membership_end')->orWhere('membership_end', '>=', $begin))
+            ->get()
+            ->sortBy(fn (Member $m) => mb_strtolower($m->last_name.' '.$m->first_name))
+            ->values();
+    }
+
+    /** Actieve leden in het seizoen die niet meetellen voor deze soort afdracht. */
+    public function ledenZonderAfdracht(string $soort, int $jaar): Collection
+    {
+        $metAfdracht = $this->regelsVoorJaar($soort, $jaar)->pluck('member.id');
+
+        return $this->actieveLedenVoorJaar($jaar)
+            ->reject(fn (Member $m) => $metAfdracht->contains($m->id))
+            ->values();
     }
 
     public function regelsVoorJaar(string $soort, int $jaar): Collection
