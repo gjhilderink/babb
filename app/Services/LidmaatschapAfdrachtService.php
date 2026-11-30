@@ -73,10 +73,9 @@ class LidmaatschapAfdrachtService
     /**
      * Regels (lid, pakket, bedrag, overgemaakt_op) voor een jaar.
      *
-     * Alleen actieve leden tellen mee: het lidmaatschap moet het jaar overlappen
-     * en het pakket moet in dat jaar een afdracht van deze soort hebben. Actieve
-     * leden met een vastgelegde afdracht in dat jaar tellen altijd mee, met het
-     * vastgelegde bedrag.
+     * Alleen leden die in dat seizoen lid waren tellen mee (zie lidInSeizoen) en
+     * het pakket moet in dat jaar een afdracht van deze soort hebben. Leden met een
+     * vastgelegde afdracht in dat jaar tellen altijd mee, met het vastgelegde bedrag.
      */
     /**
      * Verwachte contributie-inkomsten in een jaar: de pakketprijs van dat jaar
@@ -87,7 +86,7 @@ class LidmaatschapAfdrachtService
      */
     public function contributiesVoorJaar(int $jaar): array
     {
-        $leden = $this->actieveLedenVoorJaar($jaar)->filter(fn (Member $m) => $m->membershipType !== null);
+        $leden = $this->ledenInSeizoen($jaar)->filter(fn (Member $m) => $m->membershipType !== null);
 
         return [
             'aantal' => $leden->count(),
@@ -95,26 +94,38 @@ class LidmaatschapAfdrachtService
         ];
     }
 
-    /** Actieve leden van wie het lidmaatschap het seizoen overlapt, gesorteerd op achternaam. */
-    public function actieveLedenVoorJaar(int $jaar): Collection
+    /**
+     * Was een lid in het seizoen lid? Het lidmaatschap (start/einde) moet het seizoen
+     * overlappen. Een lid dat nu niet actief is telt mee voor de seizoenen tot en met
+     * zijn einddatum; zonder einddatum weten we niet wanneer het lidmaatschap stopte
+     * en telt het lid alleen mee zolang het actief is.
+     */
+    private function lidInSeizoen($query, int $jaar)
     {
         [$begin, $eind] = Seizoen::periode($jaar);
 
-        return Member::with('membershipType.prijzen')
-            ->where('status', 'active')
+        return $query
             ->where(fn ($q) => $q->whereNull('membership_start')->orWhere('membership_start', '<=', $eind))
             ->where(fn ($q) => $q->whereNull('membership_end')->orWhere('membership_end', '>=', $begin))
+            ->where(fn ($q) => $q->where('status', 'active')->orWhereNotNull('membership_end'));
+    }
+
+    /** Leden van wie het lidmaatschap het seizoen overlapt (zie lidInSeizoen), gesorteerd op achternaam. */
+    public function ledenInSeizoen(int $jaar): Collection
+    {
+        return Member::with('membershipType.prijzen')
+            ->where(fn ($q) => $this->lidInSeizoen($q, $jaar))
             ->get()
             ->sortBy(fn (Member $m) => mb_strtolower($m->last_name.' '.$m->first_name))
             ->values();
     }
 
-    /** Actieve leden in het seizoen die niet meetellen voor deze soort afdracht. */
+    /** Leden in het seizoen die niet meetellen voor deze soort afdracht. */
     public function ledenZonderAfdracht(string $soort, int $jaar): Collection
     {
         $metAfdracht = $this->regelsVoorJaar($soort, $jaar)->pluck('member.id');
 
-        return $this->actieveLedenVoorJaar($jaar)
+        return $this->ledenInSeizoen($jaar)
             ->reject(fn (Member $m) => $metAfdracht->contains($m->id))
             ->values();
     }
@@ -122,7 +133,6 @@ class LidmaatschapAfdrachtService
     public function regelsVoorJaar(string $soort, int $jaar): Collection
     {
         $kolom = self::kolom($soort);
-        [$begin, $eind] = Seizoen::periode($jaar);
 
         $vastgelegd = LidmaatschapAfdracht::with('member.membershipType.prijzen')
             ->where('soort', $soort)
@@ -132,20 +142,18 @@ class LidmaatschapAfdrachtService
 
         // Pakket heeft een afdracht in dit jaar: via een jaarbedrag, of zonder jaarbedrag via het standaardbedrag
         $leden = Member::with('membershipType.prijzen')
-            ->where('status', 'active')
+            ->where(fn ($q) => $this->lidInSeizoen($q, $jaar))
             ->whereHas('membershipType', fn ($q) => $q->where(fn ($q) => $q
                 ->whereHas('prijzen', fn ($p) => $p->where('jaar', $jaar)->where($kolom, '>', 0))
                 ->orWhere(fn ($q) => $q
                     ->where($kolom, '>', 0)
                     ->whereDoesntHave('prijzen', fn ($p) => $p->where('jaar', $jaar)->whereNotNull($kolom)))))
-            ->where(fn ($q) => $q->whereNull('membership_start')->orWhere('membership_start', '<=', $eind))
-            ->where(fn ($q) => $q->whereNull('membership_end')->orWhere('membership_end', '>=', $begin))
             ->get()
             ->keyBy('id');
 
         foreach ($vastgelegd as $memberId => $afdracht) {
             $member = $afdracht->member;
-            if (! $leden->has($memberId) && $member && ! $member->trashed() && $member->status === 'active') {
+            if (! $leden->has($memberId) && $member && ! $member->trashed()) {
                 $leden->put($memberId, $member);
             }
         }
