@@ -4,10 +4,12 @@
 @section('content')
 <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
     <h1 class="text-2xl font-bold text-gray-900">Lidmaatschapspakketten</h1>
+    @acl('membership_types.manage')
     <a href="{{ route('membership-types.create') }}"
        class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
         + Nieuw pakket
     </a>
+    @endacl
 </div>
 
 @if (session('error'))
@@ -79,6 +81,7 @@
         <div class="flex items-center justify-between pt-4 border-t border-gray-100 mt-4">
             <span class="text-sm text-gray-500">{{ $type->members_count }} {{ $type->members_count === 1 ? 'lid' : 'leden' }}</span>
             <div class="flex gap-3">
+                @acl('membership_types.manage')
                 <a href="{{ route('membership-types.edit', $type) }}"
                    class="text-sm text-bb-green-600 hover:underline">Bewerken</a>
                 @if ($type->members_count === 0)
@@ -88,13 +91,16 @@
                     <button type="submit" class="text-sm text-red-500 hover:underline">Verwijderen</button>
                 </form>
                 @endif
+                @endacl
             </div>
         </div>
     </div>
     @empty
     <div class="col-span-3 bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-400">
         Nog geen pakketten aangemaakt.
+        @acl('membership_types.manage')
         <a href="{{ route('membership-types.create') }}" class="text-bb-green-600 hover:underline ml-1">Maak het eerste pakket aan.</a>
+        @endacl
     </div>
     @endforelse
 </div>

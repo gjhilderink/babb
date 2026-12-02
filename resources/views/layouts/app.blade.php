@@ -101,7 +101,7 @@
                    class="px-3 py-2 rounded text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                     Dashboard
                 </a>
-                @if(\App\Services\AclService::allowed('membership_types.manage'))
+                @if(\App\Services\AclService::allowed('membership_types.view'))
                 <a href="{{ route('membership-types.index') }}"
                    class="px-3 py-2 rounded text-sm font-medium transition-colors {{ request()->routeIs('membership-types*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                     Pakketten
@@ -281,7 +281,7 @@
                class="block px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Dashboard
             </a>
-            @if(\App\Services\AclService::allowed('membership_types.manage'))
+            @if(\App\Services\AclService::allowed('membership_types.view'))
             <a href="{{ route('membership-types.index') }}" @click="open=false"
                class="block px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('membership-types*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Pakketten

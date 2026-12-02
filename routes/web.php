@@ -35,7 +35,7 @@ Route::middleware('auth')->group(function () {
     // vereist "inzien" voor GET en "beheren" voor wijzigingen.
     Route::middleware('role:admin,bestuur,sponsorcommissie')->group(function () {
         Route::resource('membership-types', MembershipTypeController::class)->except('show')
-            ->middleware('acl:membership_types.manage');
+            ->middleware('acl:membership_types.view,membership_types.manage');
 
         Route::middleware('acl:members.view,members.manage')->group(function () {
             Route::resource('members', MemberController::class);

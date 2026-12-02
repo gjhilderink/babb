@@ -49,6 +49,7 @@ class AclService
             ],
             'Overig' => [
                 'membership_billing'      => 'Contributies factureren',
+                'membership_types.view'   => 'Pakketten inzien',
                 'membership_types.manage' => 'Pakketten beheren',
                 'products.manage'         => 'Producten beheren',
             ],
