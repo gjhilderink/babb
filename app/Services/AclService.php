@@ -39,6 +39,7 @@ class AclService
                 'financieel.manage' => 'Afdrachten Bonboys, reserveringen en overige kosten bewerken',
             ],
             'Sponsorcommissie' => [
+                'sponsorcommissie.download' => 'Afdracht sponsorcommissie: alleen ledenlijsten (PDF) downloaden',
                 'sponsorcommissie.view'   => 'Afdracht sponsorcommissie inzien',
                 'sponsorcommissie.manage' => 'Afdracht sponsorcommissie bewerken / markeren',
             ],

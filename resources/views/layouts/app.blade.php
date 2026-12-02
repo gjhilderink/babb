@@ -139,7 +139,7 @@
                     @endif
                 </a>
                 @endif
-                @if(collect(['membership_billing', 'invoices.view', 'financieel.view', 'sponsorcommissie.view'])->contains(fn ($p) => \App\Services\AclService::allowed($p)))
+                @if(collect(['membership_billing', 'invoices.view', 'financieel.view', 'sponsorcommissie.view', 'sponsorcommissie.download'])->contains(fn ($p) => \App\Services\AclService::allowed($p)))
                 <div class="relative" x-data @click.outside="billing=false">
                     <button @click="billing=!billing"
                             class="px-3 py-2 rounded text-sm font-medium transition-colors flex items-center gap-1
@@ -173,7 +173,7 @@
                             Afdracht Bonboys
                         </a>
                         @endif
-                        @if(\App\Services\AclService::allowed('sponsorcommissie.view'))
+                        @if(\App\Services\AclService::allowed('sponsorcommissie.view') || \App\Services\AclService::allowed('sponsorcommissie.download'))
                         <a href="{{ route('sponsorcommissie.index') }}" @click="billing=false"
                            class="block px-4 py-2 text-sm {{ request()->routeIs('sponsorcommissie*') ? 'text-white bg-bb-green-700' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                             Afdracht sponsorcommissie
@@ -319,7 +319,7 @@
                 @endif
             </a>
             @endif
-            @if(collect(['membership_billing', 'invoices.view', 'financieel.view', 'sponsorcommissie.view'])->contains(fn ($p) => \App\Services\AclService::allowed($p)))
+            @if(collect(['membership_billing', 'invoices.view', 'financieel.view', 'sponsorcommissie.view', 'sponsorcommissie.download'])->contains(fn ($p) => \App\Services\AclService::allowed($p)))
             <p class="px-3 pt-2 pb-0.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Financieel</p>
             @if(\App\Services\AclService::allowed('financieel.view'))
             <a href="{{ route('samenvatting.index') }}" @click="open=false"
@@ -345,7 +345,7 @@
                 Afdracht Bonboys
             </a>
             @endif
-            @if(\App\Services\AclService::allowed('sponsorcommissie.view'))
+            @if(\App\Services\AclService::allowed('sponsorcommissie.view') || \App\Services\AclService::allowed('sponsorcommissie.download'))
             <a href="{{ route('sponsorcommissie.index') }}" @click="open=false"
                class="block px-4 py-2 rounded text-sm font-medium {{ request()->routeIs('sponsorcommissie*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Afdracht sponsorcommissie

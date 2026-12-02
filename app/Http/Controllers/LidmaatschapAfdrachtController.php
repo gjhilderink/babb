@@ -21,9 +21,19 @@ class LidmaatschapAfdrachtController extends Controller
 {
     public function __construct(private readonly LidmaatschapAfdrachtService $service) {}
 
+    /**
+     * Met sponsorcommissie.view het volledige overzicht; met alleen
+     * sponsorcommissie.download een lijst met de PDF-downloads per seizoen.
+     */
     public function sponsorcommissie(): View
     {
-        return view('sponsorcommissie.index', ['overzicht' => $this->service->overzichtPerJaar('sponsorcommissie')]);
+        $volledig = AclService::allowed('sponsorcommissie.view');
+        abort_unless($volledig || AclService::allowed('sponsorcommissie.download'), 403, 'Geen toegang.');
+
+        return view('sponsorcommissie.index', [
+            'overzicht'       => $this->service->overzichtPerJaar('sponsorcommissie'),
+            'alleenDownloads' => !$volledig,
+        ]);
     }
 
     /**
@@ -100,7 +110,10 @@ class LidmaatschapAfdrachtController extends Controller
      */
     public function ledenPdf(string $soort, int $jaar): Response
     {
-        $this->autoriseer($soort, false);
+        $magDownloaden = $soort === 'sponsorcommissie' && AclService::allowed('sponsorcommissie.download');
+        if (!$magDownloaden) {
+            $this->autoriseer($soort, false);
+        }
         abort_unless($jaar >= 2000 && $jaar <= 2100, 404);
 
         $regels       = $this->service->regelsVoorJaar($soort, $jaar);

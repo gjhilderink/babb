@@ -72,6 +72,7 @@ Defaults below; bestuur and sponsorcommissie permissions are set per module unde
 | Factuur verzenden | ✓ | — | — | — |
 | Afdracht Bonboys, reserveringen, overige kosten | ✓ | ✓ | ACL | — |
 | Afdracht sponsorcommissie | ✓ | ✓ | ✓ (inzien) | — |
+| Afdracht sponsorcommissie: alleen PDF-downloads (`sponsorcommissie.download`) | ✓ | ACL | ACL | — |
 | Gebruikersbeheer & instellingen | ✓ | — | — | — |
 
 ## Requirements
