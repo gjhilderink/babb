@@ -98,29 +98,37 @@
                    class="px-3 py-2 rounded text-sm font-medium transition-colors {{ request()->routeIs('dashboard') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                     Dashboard
                 </a>
-                @if (auth()->user()->isAdminOrBestuur())
+                @if(\App\Services\AclService::allowed('membership_types.manage'))
                 <a href="{{ route('membership-types.index') }}"
                    class="px-3 py-2 rounded text-sm font-medium transition-colors {{ request()->routeIs('membership-types*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                     Pakketten
                 </a>
+                @endif
+                @if(\App\Services\AclService::allowed('members.view'))
                 <a href="{{ route('members.index') }}"
                    class="px-3 py-2 rounded text-sm font-medium transition-colors {{ request()->routeIs('members.*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                     Leden
                 </a>
+                @endif
+                @if(\App\Services\AclService::allowed('leads.view'))
                 <a href="{{ route('leads.index') }}"
                    class="px-3 py-2 rounded text-sm font-medium transition-colors {{ request()->routeIs('leads*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                     Leads
                 </a>
+                @endif
+                @if(\App\Services\AclService::allowed('events.view'))
                 <a href="{{ route('events.index') }}"
                    class="px-3 py-2 rounded text-sm font-medium transition-colors {{ request()->routeIs('events*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                     Evenementen
                 </a>
+                @endif
                 @if(\App\Services\AclService::allowed('meetings.view'))
                 <a href="{{ route('meetings.index') }}"
                    class="px-3 py-2 rounded text-sm font-medium transition-colors {{ request()->routeIs('meetings*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                     Vergaderingen
                 </a>
                 @endif
+                @if(!auth()->user()->isGebruiker())
                 <a href="{{ route('tasks.index') }}"
                    class="px-3 py-2 rounded text-sm font-medium transition-colors flex items-center gap-1.5 {{ request()->routeIs('tasks*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                     Taken
@@ -130,7 +138,8 @@
                         </span>
                     @endif
                 </a>
-                @if(\App\Services\AclService::allowed('membership_billing') || \App\Services\AclService::allowed('invoices.view'))
+                @endif
+                @if(collect(['membership_billing', 'invoices.view', 'financieel.view', 'sponsorcommissie.view'])->contains(fn ($p) => \App\Services\AclService::allowed($p)))
                 <div class="relative" x-data @click.outside="billing=false">
                     <button @click="billing=!billing"
                             class="px-3 py-2 rounded text-sm font-medium transition-colors flex items-center gap-1
@@ -140,10 +149,12 @@
                     </button>
                     <div x-show="billing" x-transition
                          class="absolute left-0 mt-1 w-56 bg-gray-800 rounded-lg shadow-lg border border-gray-700 py-1 z-50">
+                        @if(\App\Services\AclService::allowed('financieel.view'))
                         <a href="{{ route('samenvatting.index') }}" @click="billing=false"
                            class="block px-4 py-2 text-sm {{ request()->routeIs('samenvatting*') ? 'text-white bg-bb-green-700' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                             Samenvatting
                         </a>
+                        @endif
                         @if(\App\Services\AclService::allowed('membership_billing'))
                         <a href="{{ route('membership-billing.index') }}" @click="billing=false"
                            class="block px-4 py-2 text-sm {{ request()->routeIs('membership-billing*') ? 'text-white bg-bb-green-700' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
@@ -156,29 +167,38 @@
                             Facturen
                         </a>
                         @endif
+                        @if(\App\Services\AclService::allowed('financieel.view'))
                         <a href="{{ route('afdrachten.index') }}" @click="billing=false"
                            class="block px-4 py-2 text-sm {{ request()->routeIs('afdrachten*') ? 'text-white bg-bb-green-700' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                             Afdracht Bonboys
                         </a>
+                        @endif
+                        @if(\App\Services\AclService::allowed('sponsorcommissie.view'))
                         <a href="{{ route('sponsorcommissie.index') }}" @click="billing=false"
                            class="block px-4 py-2 text-sm {{ request()->routeIs('sponsorcommissie*') ? 'text-white bg-bb-green-700' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                             Afdracht sponsorcommissie
                         </a>
+                        @endif
+                        @if(\App\Services\AclService::allowed('financieel.view'))
                         <a href="{{ route('reserveringen.index') }}" @click="billing=false"
                            class="block px-4 py-2 text-sm {{ request()->routeIs('reserveringen*') ? 'text-white bg-bb-green-700' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                             Reservering per jaar
                         </a>
+                        @endif
+                        @if(\App\Services\AclService::allowed('financieel.view'))
                         <a href="{{ route('evenement-reserveringen.index') }}" @click="billing=false"
                            class="block px-4 py-2 text-sm {{ request()->routeIs('evenement-reserveringen*') ? 'text-white bg-bb-green-700' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                             Evenementen reservering
                         </a>
+                        @endif
+                        @if(\App\Services\AclService::allowed('financieel.view'))
                         <a href="{{ route('declaraties.index') }}" @click="billing=false"
                            class="block px-4 py-2 text-sm {{ request()->routeIs('declaraties*') ? 'text-white bg-bb-green-700' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                             Overige kosten
                         </a>
+                        @endif
                     </div>
                 </div>
-                @endif
                 @endif
                 @if (auth()->user()->isAdmin())
                 {{-- Beheer dropdown --}}
@@ -226,6 +246,7 @@
                     <span class="ml-1 px-1.5 py-0.5 rounded text-xs
                         {{ auth()->user()->isAdmin() ? 'bg-bb-red-700 text-white' : '' }}
                         {{ auth()->user()->isBestuur() ? 'bg-bb-green-700 text-white' : '' }}
+                        {{ auth()->user()->isSponsorcommissie() ? 'bg-amber-500 text-white' : '' }}
                         {{ auth()->user()->isGebruiker() ? 'bg-gray-600 text-gray-300' : '' }}">
                         {{ auth()->user()->roleName() }}
                     </span>
@@ -257,29 +278,37 @@
                class="block px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('dashboard') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Dashboard
             </a>
-            @if (auth()->user()->isAdminOrBestuur())
+            @if(\App\Services\AclService::allowed('membership_types.manage'))
             <a href="{{ route('membership-types.index') }}" @click="open=false"
                class="block px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('membership-types*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Pakketten
             </a>
+            @endif
+            @if(\App\Services\AclService::allowed('members.view'))
             <a href="{{ route('members.index') }}" @click="open=false"
                class="block px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('members.*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Leden
             </a>
+            @endif
+            @if(\App\Services\AclService::allowed('leads.view'))
             <a href="{{ route('leads.index') }}" @click="open=false"
                class="block px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('leads*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Leads
             </a>
+            @endif
+            @if(\App\Services\AclService::allowed('events.view'))
             <a href="{{ route('events.index') }}" @click="open=false"
                class="block px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('events*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Evenementen
             </a>
+            @endif
             @if(\App\Services\AclService::allowed('meetings.view'))
             <a href="{{ route('meetings.index') }}" @click="open=false"
                class="block px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('meetings*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Vergaderingen
             </a>
             @endif
+            @if(!auth()->user()->isGebruiker())
             <a href="{{ route('tasks.index') }}" @click="open=false"
                class="flex items-center justify-between px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('tasks*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 <span>Taken</span>
@@ -289,12 +318,15 @@
                     </span>
                 @endif
             </a>
-            @if(\App\Services\AclService::allowed('membership_billing') || \App\Services\AclService::allowed('invoices.view'))
+            @endif
+            @if(collect(['membership_billing', 'invoices.view', 'financieel.view', 'sponsorcommissie.view'])->contains(fn ($p) => \App\Services\AclService::allowed($p)))
             <p class="px-3 pt-2 pb-0.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">Financieel</p>
+            @if(\App\Services\AclService::allowed('financieel.view'))
             <a href="{{ route('samenvatting.index') }}" @click="open=false"
                class="block px-4 py-2 rounded text-sm font-medium {{ request()->routeIs('samenvatting*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Samenvatting
             </a>
+            @endif
             @if(\App\Services\AclService::allowed('membership_billing'))
             <a href="{{ route('membership-billing.index') }}" @click="open=false"
                class="block px-4 py-2 rounded text-sm font-medium {{ request()->routeIs('membership-billing*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
@@ -307,22 +339,31 @@
                 Facturen
             </a>
             @endif
+            @if(\App\Services\AclService::allowed('financieel.view'))
             <a href="{{ route('afdrachten.index') }}" @click="open=false"
                class="block px-4 py-2 rounded text-sm font-medium {{ request()->routeIs('afdrachten*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Afdracht Bonboys
             </a>
+            @endif
+            @if(\App\Services\AclService::allowed('sponsorcommissie.view'))
             <a href="{{ route('sponsorcommissie.index') }}" @click="open=false"
                class="block px-4 py-2 rounded text-sm font-medium {{ request()->routeIs('sponsorcommissie*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Afdracht sponsorcommissie
             </a>
+            @endif
+            @if(\App\Services\AclService::allowed('financieel.view'))
             <a href="{{ route('reserveringen.index') }}" @click="open=false"
                class="block px-4 py-2 rounded text-sm font-medium {{ request()->routeIs('reserveringen*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Reservering per jaar
             </a>
+            @endif
+            @if(\App\Services\AclService::allowed('financieel.view'))
             <a href="{{ route('evenement-reserveringen.index') }}" @click="open=false"
                class="block px-4 py-2 rounded text-sm font-medium {{ request()->routeIs('evenement-reserveringen*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Evenementen reservering
             </a>
+            @endif
+            @if(\App\Services\AclService::allowed('financieel.view'))
             <a href="{{ route('declaraties.index') }}" @click="open=false"
                class="block px-4 py-2 rounded text-sm font-medium {{ request()->routeIs('declaraties*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Overige kosten
@@ -357,6 +398,7 @@
                 <span class="ml-1 px-1.5 py-0.5 rounded text-xs
                     {{ auth()->user()->isAdmin() ? 'bg-bb-red-700 text-white' : '' }}
                     {{ auth()->user()->isBestuur() ? 'bg-bb-green-700 text-white' : '' }}
+                    {{ auth()->user()->isSponsorcommissie() ? 'bg-amber-500 text-white' : '' }}
                     {{ auth()->user()->isGebruiker() ? 'bg-gray-600 text-gray-300' : '' }}">
                     {{ auth()->user()->roleName() }}
                 </span>

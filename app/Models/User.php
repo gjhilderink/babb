@@ -37,6 +37,11 @@ class User extends Authenticatable
         return $this->role === 'bestuur';
     }
 
+    public function isSponsorcommissie(): bool
+    {
+        return $this->role === 'sponsorcommissie';
+    }
+
     public function isGebruiker(): bool
     {
         return $this->role === 'gebruiker';
@@ -52,6 +57,7 @@ class User extends Authenticatable
         return match($this->role) {
             'admin'     => 'Beheerder',
             'bestuur'   => 'Bestuur',
+            'sponsorcommissie' => 'Sponsorcommissie',
             'gebruiker' => 'Gebruiker',
             default     => $this->role,
         };

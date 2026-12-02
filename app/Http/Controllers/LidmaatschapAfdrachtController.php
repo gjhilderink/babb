@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AfdrachtBestemming;
 use App\Models\LidmaatschapAfdracht;
+use App\Services\AclService;
 use App\Services\LidmaatschapAfdrachtService;
 use App\Support\Seizoen;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -25,8 +26,19 @@ class LidmaatschapAfdrachtController extends Controller
         return view('sponsorcommissie.index', ['overzicht' => $this->service->overzichtPerJaar('sponsorcommissie')]);
     }
 
+    /**
+     * Sponsorcommissie-afdrachten vallen onder de sponsorcommissie-rechten,
+     * Bonboys-afdrachten onder de financiële rechten.
+     */
+    private function autoriseer(string $soort, bool $bewerken): void
+    {
+        $groep = $soort === 'sponsorcommissie' ? 'sponsorcommissie' : 'financieel';
+        abort_unless(AclService::allowed($groep.($bewerken ? '.manage' : '.view')), 403, 'Geen toegang.');
+    }
+
     public function markeerAlles(Request $request, string $soort): RedirectResponse
     {
+        $this->autoriseer($soort, true);
         $data = $request->validate([
             'jaar'           => 'required|integer|min:2000|max:2100',
             'overgemaakt_op' => 'required|date',
@@ -51,6 +63,7 @@ class LidmaatschapAfdrachtController extends Controller
     /** Bestemming van de afdracht over een jaar opslaan; leeg = verwijderen. */
     public function bestemming(Request $request, string $soort): RedirectResponse
     {
+        $this->autoriseer($soort, true);
         $data = $request->validate([
             'jaar'       => 'required|integer|min:2000|max:2100',
             'bestemming' => 'nullable|string|max:2000',
@@ -72,6 +85,7 @@ class LidmaatschapAfdrachtController extends Controller
     /** Alle "overgemaakt"-markeringen van een jaar verwijderen. */
     public function jaarOngedaan(Request $request, string $soort): RedirectResponse
     {
+        $this->autoriseer($soort, true);
         $data = $request->validate(['jaar' => 'required|integer|min:2000|max:2100']);
 
         $aantal = LidmaatschapAfdracht::where(['soort' => $soort, 'jaar' => (int) $data['jaar']])->delete();
@@ -86,6 +100,7 @@ class LidmaatschapAfdrachtController extends Controller
      */
     public function ledenPdf(string $soort, int $jaar): Response
     {
+        $this->autoriseer($soort, false);
         abort_unless($jaar >= 2000 && $jaar <= 2100, 404);
 
         $regels       = $this->service->regelsVoorJaar($soort, $jaar);

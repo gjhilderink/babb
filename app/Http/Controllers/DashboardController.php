@@ -48,7 +48,7 @@ class DashboardController extends Controller
             ->whereNotNull('budget')
             ->sum('budget');
 
-        if ($user->isGebruiker()) {
+        if (!$user->isAdminOrBestuur()) {
             return view('dashboard.index', [
                 'upcomingEvents'       => $upcomingEvents,
                 'upcomingEventsBudget' => $upcomingEventsBudget,

@@ -34,11 +34,31 @@ class AclService
                 'meetings.view'   => 'Vergaderingen inzien',
                 'meetings.manage' => 'Vergaderingen aanmaken / bewerken / verwijderen',
             ],
+            'Financieel' => [
+                'financieel.view'   => 'Samenvatting, afdrachten Bonboys, reserveringen en overige kosten inzien',
+                'financieel.manage' => 'Afdrachten Bonboys, reserveringen en overige kosten bewerken',
+            ],
+            'Sponsorcommissie' => [
+                'sponsorcommissie.view'   => 'Afdracht sponsorcommissie inzien',
+                'sponsorcommissie.manage' => 'Afdracht sponsorcommissie bewerken / markeren',
+            ],
             'Overig' => [
                 'membership_billing'      => 'Contributies factureren',
                 'membership_types.manage' => 'Pakketten beheren',
                 'products.manage'         => 'Producten beheren',
             ],
+        ];
+    }
+
+    /**
+     * Roles whose permissions are managed via the ACL (admin always has everything).
+     */
+    public static function roles(): array
+    {
+        return [
+            'bestuur'          => 'Bestuur',
+            'sponsorcommissie' => 'Sponsorcommissie',
+            'gebruiker'        => 'Gebruiker',
         ];
     }
 
@@ -52,19 +72,23 @@ class AclService
 
     /**
      * Default ACL for bestuur: everything allowed except invoice create/edit/delete.
+     * Sponsorcommissie: only the sponsorcommissie overview.
      */
     public static function defaults(): array
     {
         $bestuur   = array_fill_keys(static::allKeys(), true);
         $gebruiker = array_fill_keys(static::allKeys(), false);
+        $sponsorcommissie = array_fill_keys(static::allKeys(), false);
+        $sponsorcommissie['sponsorcommissie.view'] = true;
 
         $bestuur['invoices.create'] = false;
         $bestuur['invoices.edit']   = false;
         $bestuur['invoices.delete'] = false;
 
         return [
-            'bestuur'   => $bestuur,
-            'gebruiker' => $gebruiker,
+            'bestuur'          => $bestuur,
+            'sponsorcommissie' => $sponsorcommissie,
+            'gebruiker'        => $gebruiker,
         ];
     }
 
@@ -78,7 +102,8 @@ class AclService
         if (!$user) return false;
         if ($user->isAdmin()) return true;
 
-        $acl = json_decode(Setting::get('acl', '{}'), true) ?? [];
+        // Eén keer per request ophalen: het menu doet tientallen checks
+        $acl = once(fn () => json_decode(Setting::get('acl', '{}'), true) ?? []);
         return (bool) ($acl[$user->role][$permission] ?? false);
     }
 }

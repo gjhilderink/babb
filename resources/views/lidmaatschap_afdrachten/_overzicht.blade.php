@@ -7,6 +7,8 @@
 @php
     $euro           = fn ($b) => '€ '.number_format($b, 2, ',', '.');
     $metReservering = $soort === 'bonboys';
+    $magBewerken    = \App\Services\AclService::allowed(($soort === 'sponsorcommissie' ? 'sponsorcommissie' : 'financieel').'.manage');
+    $magLedenZien   = \App\Services\AclService::allowed('members.view');
 @endphp
 
 <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8">
@@ -73,13 +75,21 @@
                             <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
                                 Ja, op {{ $rij['overgemaakt_op']->format('d-m-Y') }}
                             </span>
+                            @if ($magBewerken)
                             <form method="POST" action="{{ route('lidmaatschap-afdrachten.jaar-ongedaan', $soort) }}"
                                   onsubmit="return confirm('Markering overgemaakt voor seizoen {{ Seizoen::label($rij['jaar']) }} verwijderen?')">
                                 @csrf @method('DELETE')
                                 <input type="hidden" name="jaar" value="{{ $rij['jaar'] }}">
                                 <button type="submit" class="text-xs text-gray-400 hover:text-red-600">Ongedaan maken</button>
                             </form>
+                            @endif
                         </div>
+                    @elseif (!$magBewerken)
+                        @if ($rij['overgemaakt'] > 0)
+                            <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">Deels</span>
+                        @else
+                            <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-700">Nee</span>
+                        @endif
                     @else
                         <form method="POST" action="{{ route('lidmaatschap-afdrachten.markeer-alles', $soort) }}" class="flex flex-wrap items-center gap-2"
                               onsubmit="return confirm('Seizoen {{ Seizoen::label($rij['jaar']) }} markeren als overgemaakt?')">
@@ -98,6 +108,9 @@
                 </td>
                 @if ($metReservering)
                 <td class="px-5 py-3 min-w-[16rem]">
+                    @if (!$magBewerken)
+                    <span class="text-sm text-gray-700 whitespace-pre-line">{{ $rij['bestemming'] ?: '—' }}</span>
+                    @else
                     <form method="POST" action="{{ route('lidmaatschap-afdrachten.bestemming', $soort) }}" class="flex items-start gap-2"
                           x-data="{ origineel: @js($rij['bestemming'] ?? ''), tekst: @js($rij['bestemming'] ?? '') }">
                         @csrf @method('PUT')
@@ -107,6 +120,7 @@
                         <button type="submit" x-show="tekst !== origineel" x-cloak
                                 class="text-xs text-bb-green-600 hover:underline font-medium whitespace-nowrap pt-1.5">Opslaan</button>
                     </form>
+                    @endif
                 </td>
                 @endif
             </tr>
@@ -115,12 +129,14 @@
                 <td colspan="{{ $metReservering ? 9 : 6 }}" class="px-5 py-3">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <div class="text-xs font-semibold text-gray-600">Als overgemaakt gemarkeerd – seizoen {{ Seizoen::label($rij['jaar']) }}</div>
+                        @if ($magBewerken)
                         <form method="POST" action="{{ route('lidmaatschap-afdrachten.jaar-ongedaan', $soort) }}"
                               onsubmit="return confirm('Alle {{ $rij['gemarkeerd']->count() }} markering(en) overgemaakt voor seizoen {{ Seizoen::label($rij['jaar']) }} wissen? De bedragen worden daarna weer berekend op basis van het pakket.')">
                             @csrf @method('DELETE')
                             <input type="hidden" name="jaar" value="{{ $rij['jaar'] }}">
                             <button type="submit" class="text-xs text-red-600 hover:underline font-medium">Markeringen wissen</button>
                         </form>
+                        @endif
                     </div>
                     <table class="min-w-full text-xs">
                         <thead>
@@ -135,7 +151,7 @@
                         <tbody class="divide-y divide-gray-200">
                             @foreach ($rij['gemarkeerd'] as $regel)
                             <tr>
-                                <td class="py-1 pr-4"><a href="{{ route('members.show', $regel['member']) }}" class="text-gray-900 hover:underline">{{ $regel['member']->last_name }}, {{ $regel['member']->first_name }}</a></td>
+                                <td class="py-1 pr-4">@if ($magLedenZien)<a href="{{ route('members.show', $regel['member']) }}" class="text-gray-900 hover:underline">{{ $regel['member']->last_name }}, {{ $regel['member']->first_name }}</a>@else{{ $regel['member']->last_name }}, {{ $regel['member']->first_name }}@endif</td>
                                 <td class="py-1 pr-4 text-gray-600">{{ $regel['member']->company_name }}</td>
                                 <td class="py-1 pr-4 text-gray-600">{{ $regel['pakket'] ?? '—' }}</td>
                                 <td class="py-1 pr-4 text-right whitespace-nowrap">{{ $euro($regel['bedrag']) }}</td>

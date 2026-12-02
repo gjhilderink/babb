@@ -51,7 +51,7 @@ Business club administration portal built with Laravel 11.
 - **Afdracht Bonboys** — record transfers to Bonboys with amount, subject, date, notes, and status (nieuw / nog te betalen / betaald); running totals for paid and outstanding amounts
 
 ### Gebruikersbeheer
-- Three roles: **admin** (everything), **bestuur** (everything except sending invoices), **gebruiker** (dashboard + taken)
+- Four roles: **admin** (everything), **bestuur** (everything except sending invoices), **sponsorcommissie** (by default only the sponsorcommissie overview), **gebruiker** (dashboard + taken)
 - Admin can create, edit, and delete portal users
 - ACL system for fine-grained permission overrides per user
 
@@ -61,15 +61,18 @@ Business club administration portal built with Laravel 11.
 
 ## Roles
 
-| Actie | Admin | Bestuur | Gebruiker |
-|---|:---:|:---:|:---:|
-| Dashboard | ✓ | ✓ | ✓ |
-| Leden, leads, evenementen, facturen | ✓ | ✓ | — |
-| Vergaderingen | ✓ | ✓ | ACL |
-| Taken | ✓ | ✓ | ✓ |
-| Factuur verzenden | ✓ | — | — |
-| Afdracht Bonboys | ✓ | ✓ | — |
-| Gebruikersbeheer & instellingen | ✓ | — | — |
+Defaults below; bestuur and sponsorcommissie permissions are set per module under *Beheer → Toegangsrechten* (enforced with the `acl` route middleware).
+
+| Actie | Admin | Bestuur | Sponsorcommissie | Gebruiker |
+|---|:---:|:---:|:---:|:---:|
+| Dashboard | ✓ | ✓ | ✓ | ✓ |
+| Leden, leads, evenementen, facturen | ✓ | ✓ | ACL | — |
+| Vergaderingen | ✓ | ✓ | ACL | ACL |
+| Taken | ✓ | ✓ | ✓ | ✓ |
+| Factuur verzenden | ✓ | — | — | — |
+| Afdracht Bonboys, reserveringen, overige kosten | ✓ | ✓ | ACL | — |
+| Afdracht sponsorcommissie | ✓ | ✓ | ✓ (inzien) | — |
+| Gebruikersbeheer & instellingen | ✓ | — | — | — |
 
 ## Requirements
 

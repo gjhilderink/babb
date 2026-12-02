@@ -158,7 +158,7 @@
         <div class="space-y-3">
             <div>
                 <p class="text-sm font-medium text-gray-700">Gebruikers</p>
-                <p class="text-sm text-gray-600">Maak portaalgebruikers aan en wijs rollen toe: <strong>Beheerder</strong> (alles), <strong>Bestuur</strong> (alles behalve facturen verzenden) of <strong>Gebruiker</strong> (alleen het dashboard met evenementen).</p>
+                <p class="text-sm text-gray-600">Maak portaalgebruikers aan en wijs rollen toe: <strong>Beheerder</strong> (alles), <strong>Bestuur</strong> (alles behalve facturen verzenden), <strong>Sponsorcommissie</strong> (standaard alleen de afdracht sponsorcommissie; uit te breiden via <em>Toegangsrechten</em>) of <strong>Gebruiker</strong> (alleen het dashboard met evenementen).</p>
             </div>
             <div>
                 <p class="text-sm font-medium text-gray-700">Instellingen</p>

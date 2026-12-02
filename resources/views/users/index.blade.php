@@ -36,6 +36,7 @@
                     <span class="px-2 py-0.5 rounded-full text-xs font-medium
                         {{ $user->isAdmin() ? 'bg-bb-red-600 text-white' : '' }}
                         {{ $user->isBestuur() ? 'bg-bb-green-600 text-white' : '' }}
+                        {{ $user->isSponsorcommissie() ? 'bg-amber-500 text-white' : '' }}
                         {{ $user->isGebruiker() ? 'bg-gray-200 text-gray-700' : '' }}">
                         {{ $user->roleName() }}
                     </span>

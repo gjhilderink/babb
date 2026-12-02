@@ -32,7 +32,7 @@ class UserController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'role'     => ['required', Rule::in(['admin', 'bestuur', 'gebruiker'])],
+            'role'     => ['required', Rule::in(['admin', 'bestuur', 'sponsorcommissie', 'gebruiker'])],
         ]);
 
         User::create([
@@ -56,7 +56,7 @@ class UserController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => ['required', 'email', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => 'nullable|string|min:8|confirmed',
-            'role'     => ['required', Rule::in(['admin', 'bestuur', 'gebruiker'])],
+            'role'     => ['required', Rule::in(['admin', 'bestuur', 'sponsorcommissie', 'gebruiker'])],
         ]);
 
         $user->name  = $data['name'];

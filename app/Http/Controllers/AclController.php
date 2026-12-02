@@ -14,7 +14,7 @@ class AclController extends Controller
     {
         $acl         = json_decode(Setting::get('acl', '{}'), true) ?? [];
         $permissions = AclService::permissions();
-        $roles       = ['bestuur', 'gebruiker'];
+        $roles       = AclService::roles();
 
         return view('acl.edit', compact('acl', 'permissions', 'roles'));
     }
@@ -22,7 +22,7 @@ class AclController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $allKeys = AclService::allKeys();
-        $roles   = ['bestuur', 'gebruiker'];
+        $roles   = array_keys(AclService::roles());
 
         $aclInput = $request->input('acl', []);
 

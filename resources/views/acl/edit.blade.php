@@ -4,7 +4,7 @@
 @section('content')
 <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
     <h1 class="text-2xl font-bold text-gray-900">Toegangsrechten</h1>
-    <p class="text-sm text-gray-500">Beheerders hebben altijd volledige toegang. Onderstaande instellingen gelden voor Bestuur en Gebruiker.</p>
+    <p class="text-sm text-gray-500">Beheerders hebben altijd volledige toegang. Onderstaande instellingen gelden voor de overige rollen.</p>
 </div>
 
 <form method="POST" action="{{ route('acl.update') }}">
@@ -16,19 +16,20 @@
                 <thead class="bg-gray-50 border-b border-gray-200">
                     <tr>
                         <th class="px-6 py-3 text-left font-semibold text-gray-600 w-full">Functie</th>
-                        <th class="px-6 py-3 text-center font-semibold text-gray-600 whitespace-nowrap">Bestuur</th>
-                        <th class="px-6 py-3 text-center font-semibold text-gray-600 whitespace-nowrap">Gebruiker</th>
+                        @foreach ($roles as $roleLabel)
+                        <th class="px-6 py-3 text-center font-semibold text-gray-600 whitespace-nowrap">{{ $roleLabel }}</th>
+                        @endforeach
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @foreach ($permissions as $group => $items)
                     <tr class="bg-gray-50">
-                        <td colspan="3" class="px-6 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ $group }}</td>
+                        <td colspan="{{ count($roles) + 1 }}" class="px-6 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">{{ $group }}</td>
                     </tr>
                     @foreach ($items as $key => $label)
                     <tr class="hover:bg-gray-50">
                         <td class="px-6 py-3 text-gray-700">{{ $label }}</td>
-                        @foreach ($roles as $role)
+                        @foreach (array_keys($roles) as $role)
                         <td class="px-6 py-3 text-center">
                             <input type="checkbox"
                                    name="acl[{{ $role }}][{{ $key }}]"
