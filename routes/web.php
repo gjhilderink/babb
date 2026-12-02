@@ -91,6 +91,10 @@ Route::middleware('auth')->group(function () {
             ->whereIn('soort', ['sponsorcommissie', 'bonboys'])->name('lidmaatschap-afdrachten.jaar-ongedaan');
         Route::put('lidmaatschap-afdrachten/{soort}/bestemming', [LidmaatschapAfdrachtController::class, 'bestemming'])
             ->whereIn('soort', ['sponsorcommissie', 'bonboys'])->name('lidmaatschap-afdrachten.bestemming');
+        Route::post('lidmaatschap-afdrachten/{soort}/vrijgave', [LidmaatschapAfdrachtController::class, 'vrijgeven'])
+            ->whereIn('soort', ['sponsorcommissie'])->name('lidmaatschap-afdrachten.vrijgeven');
+        Route::delete('lidmaatschap-afdrachten/{soort}/vrijgave', [LidmaatschapAfdrachtController::class, 'vrijgaveIntrekken'])
+            ->whereIn('soort', ['sponsorcommissie'])->name('lidmaatschap-afdrachten.vrijgave-intrekken');
         Route::get('lidmaatschap-afdrachten/{soort}/{jaar}/leden-pdf', [LidmaatschapAfdrachtController::class, 'ledenPdf'])
             ->whereIn('soort', ['sponsorcommissie', 'bonboys'])->whereNumber('jaar')->name('lidmaatschap-afdrachten.leden-pdf');
 

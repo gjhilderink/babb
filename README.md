@@ -71,7 +71,7 @@ Defaults below; bestuur and sponsorcommissie permissions are set per module unde
 | Taken (`tasks.view` / `tasks.manage`) | ✓ | ✓ | ACL (standaard uit) | ✓ |
 | Factuur verzenden | ✓ | — | — | — |
 | Afdracht Bonboys, reserveringen, overige kosten | ✓ | ✓ | ACL | — |
-| Afdracht sponsorcommissie | ✓ | ✓ | ✓ (inzien) | — |
+| Afdracht sponsorcommissie (zonder beheerrecht alleen per seizoen vrijgegeven seizoenen) | ✓ | ✓ | ✓ (inzien) | — |
 | Afdracht sponsorcommissie: alleen PDF-downloads (`sponsorcommissie.download`) | ✓ | ACL | ACL | — |
 | Gebruikersbeheer & instellingen | ✓ | — | — | — |
 

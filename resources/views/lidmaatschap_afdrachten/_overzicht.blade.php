@@ -9,6 +9,9 @@
     $metReservering = $soort === 'bonboys';
     $magBewerken    = \App\Services\AclService::allowed(($soort === 'sponsorcommissie' ? 'sponsorcommissie' : 'financieel').'.manage');
     $magLedenZien   = \App\Services\AclService::allowed('members.view');
+    // Vrijgeven per seizoen (alleen sponsorcommissie, alleen voor beheerders)
+    $metVrijgave    = $soort === 'sponsorcommissie' && $magBewerken;
+    $kolommen       = ($metReservering ? 9 : 6) + ($metVrijgave ? 1 : 0);
 @endphp
 
 <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8">
@@ -35,6 +38,9 @@
                 <th class="px-5 py-3 text-right font-semibold text-gray-600">Overgemaakt</th>
                 <th class="px-5 py-3 text-right font-semibold text-gray-600">Nog over te maken</th>
                 <th class="px-5 py-3 text-left font-semibold text-gray-600">Jaar overgemaakt</th>
+                @if ($metVrijgave)
+                <th class="px-5 py-3 text-left font-semibold text-gray-600" title="Vrijgegeven seizoenen zijn zichtbaar voor wie de afdracht alleen mag inzien of downloaden">Vrijgegeven</th>
+                @endif
                 @if ($metReservering)
                 <th class="px-5 py-3 text-left font-semibold text-gray-600">Bestemming</th>
                 @endif
@@ -106,6 +112,30 @@
                         </form>
                     @endif
                 </td>
+                @if ($metVrijgave)
+                <td class="px-5 py-3 whitespace-nowrap">
+                    @if ($rij['vrijgegeven_op'])
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
+                                Ja, op {{ $rij['vrijgegeven_op']->format('d-m-Y') }}
+                            </span>
+                            <form method="POST" action="{{ route('lidmaatschap-afdrachten.vrijgave-intrekken', $soort) }}"
+                                  onsubmit="return confirm('Vrijgave van seizoen {{ Seizoen::label($rij['jaar']) }} intrekken?')">
+                                @csrf @method('DELETE')
+                                <input type="hidden" name="jaar" value="{{ $rij['jaar'] }}">
+                                <button type="submit" class="text-xs text-gray-400 hover:text-red-600">Intrekken</button>
+                            </form>
+                        </div>
+                    @else
+                        <form method="POST" action="{{ route('lidmaatschap-afdrachten.vrijgeven', $soort) }}"
+                              onsubmit="return confirm('Seizoen {{ Seizoen::label($rij['jaar']) }} vrijgeven?')">
+                            @csrf
+                            <input type="hidden" name="jaar" value="{{ $rij['jaar'] }}">
+                            <button type="submit" class="text-xs text-bb-green-600 hover:underline font-medium">Vrijgeven</button>
+                        </form>
+                    @endif
+                </td>
+                @endif
                 @if ($metReservering)
                 <td class="px-5 py-3 min-w-[16rem]">
                     @if (!$magBewerken)
@@ -126,7 +156,7 @@
             </tr>
             @if ($rij['gemarkeerd']->isNotEmpty())
             <tr x-show="open" x-cloak class="bg-gray-50">
-                <td colspan="{{ $metReservering ? 9 : 6 }}" class="px-5 py-3">
+                <td colspan="{{ $kolommen }}" class="px-5 py-3">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <div class="text-xs font-semibold text-gray-600">Als overgemaakt gemarkeerd – seizoen {{ Seizoen::label($rij['jaar']) }}</div>
                         @if ($magBewerken)
@@ -179,6 +209,11 @@
             @endif
         </tbody>
         @endforeach
+        @if ($overzicht->isEmpty())
+        <tbody><tr><td colspan="{{ $kolommen }}" class="px-5 py-6 text-center text-gray-400">
+            {{ $soort === 'sponsorcommissie' && !$magBewerken ? 'Er zijn nog geen seizoenen vrijgegeven.' : 'Nog geen seizoenen.' }}
+        </td></tr></tbody>
+        @endif
     </table>
     </div>
 </div>

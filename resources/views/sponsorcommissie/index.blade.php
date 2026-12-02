@@ -32,7 +32,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="2" class="px-5 py-6 text-center text-gray-400">Nog geen seizoenen.</td></tr>
+            <tr><td colspan="2" class="px-5 py-6 text-center text-gray-400">Er zijn nog geen seizoenen vrijgegeven.</td></tr>
             @endforelse
         </tbody>
     </table>

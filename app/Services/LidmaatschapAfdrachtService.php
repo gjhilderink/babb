@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AfdrachtBestemming;
+use App\Models\AfdrachtVrijgave;
 use App\Models\LidmaatschapAfdracht;
 use App\Models\Member;
 use App\Models\Reservering;
@@ -44,8 +45,9 @@ class LidmaatschapAfdrachtService
             : collect();
 
         $bestemmingen = AfdrachtBestemming::where('soort', $soort)->pluck('bestemming', 'jaar');
+        $vrijgaven    = AfdrachtVrijgave::where('soort', $soort)->get()->keyBy('jaar');
 
-        return collect($this->jaren($soort))->map(function (int $j) use ($soort, $reserveringen, $bestemmingen) {
+        return collect($this->jaren($soort))->map(function (int $j) use ($soort, $reserveringen, $bestemmingen, $vrijgaven) {
             $r = $this->regelsVoorJaar($soort, $j);
 
             $totaal          = (float) $r->sum('bedrag');
@@ -66,6 +68,8 @@ class LidmaatschapAfdrachtService
                 // Datum waarop het jaar (laatste lid) is overgemaakt
                 'overgemaakt_op' => $r->pluck('overgemaakt_op')->filter()->max(),
                 'bestemming'     => $bestemmingen->get($j),
+                // Moment waarop het seizoen is vrijgegeven (null = alleen zichtbaar voor beheerders)
+                'vrijgegeven_op' => $vrijgaven->get($j)?->vrijgegeven_op,
                 // Leden die als overgemaakt zijn vastgelegd, met bedrag en datum (voor de uitklapregel)
                 'gemarkeerd'        => $r->whereNotNull('overgemaakt_op')->values(),
                 'overgemaakt_bruto' => $overgemaaktBruto,

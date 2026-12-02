@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AfdrachtBestemming;
+use App\Models\AfdrachtVrijgave;
 use App\Models\LidmaatschapAfdracht;
 use App\Services\AclService;
 use App\Services\LidmaatschapAfdrachtService;
@@ -30,10 +31,41 @@ class LidmaatschapAfdrachtController extends Controller
         $volledig = AclService::allowed('sponsorcommissie.view');
         abort_unless($volledig || AclService::allowed('sponsorcommissie.download'), 403, 'Geen toegang.');
 
+        // Wie de afdracht niet beheert, ziet alleen vrijgegeven seizoenen
+        $overzicht = $this->service->overzichtPerJaar('sponsorcommissie');
+        if (!AclService::allowed('sponsorcommissie.manage')) {
+            $overzicht = $overzicht->filter(fn ($rij) => $rij['vrijgegeven_op'] !== null)->values();
+        }
+
         return view('sponsorcommissie.index', [
-            'overzicht'       => $this->service->overzichtPerJaar('sponsorcommissie'),
+            'overzicht'       => $overzicht,
             'alleenDownloads' => !$volledig,
         ]);
+    }
+
+    /** Seizoen vrijgeven voor wie de afdracht alleen mag inzien/downloaden. */
+    public function vrijgeven(Request $request, string $soort): RedirectResponse
+    {
+        $this->autoriseer($soort, true);
+        $jaar = (int) $request->validate(['jaar' => 'required|integer|min:2000|max:2100'])['jaar'];
+
+        AfdrachtVrijgave::firstOrCreate(
+            ['soort' => $soort, 'jaar' => $jaar],
+            ['vrijgegeven_op' => now(), 'vrijgegeven_door' => $request->user()->id],
+        );
+
+        return back()->with('success', 'Seizoen '.Seizoen::label($jaar).' vrijgegeven.');
+    }
+
+    /** Vrijgave van een seizoen intrekken. */
+    public function vrijgaveIntrekken(Request $request, string $soort): RedirectResponse
+    {
+        $this->autoriseer($soort, true);
+        $jaar = (int) $request->validate(['jaar' => 'required|integer|min:2000|max:2100'])['jaar'];
+
+        AfdrachtVrijgave::where(['soort' => $soort, 'jaar' => $jaar])->delete();
+
+        return back()->with('success', 'Vrijgave van seizoen '.Seizoen::label($jaar).' ingetrokken.');
     }
 
     /**
@@ -113,6 +145,10 @@ class LidmaatschapAfdrachtController extends Controller
         $magDownloaden = $soort === 'sponsorcommissie' && AclService::allowed('sponsorcommissie.download');
         if (!$magDownloaden) {
             $this->autoriseer($soort, false);
+        }
+        // Niet-beheerders kunnen alleen vrijgegeven seizoenen downloaden
+        if ($soort === 'sponsorcommissie' && !AclService::allowed('sponsorcommissie.manage')) {
+            abort_unless(AfdrachtVrijgave::where(['soort' => $soort, 'jaar' => $jaar])->exists(), 403, 'Dit seizoen is nog niet vrijgegeven.');
         }
         abort_unless($jaar >= 2000 && $jaar <= 2100, 404);
 
