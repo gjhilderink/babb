@@ -82,6 +82,7 @@
             @endif
         </div>
 
+        @acl('invoices.view')
         <div class="bg-white rounded-xl shadow-sm border border-gray-200">
             <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
                 <h2 class="font-semibold text-gray-800">Facturen</h2>
@@ -124,6 +125,7 @@
                     @endforelse
                 </tbody>
             </table></div></div>
+        @endacl
     </div>
 </div>
 @endsection
