@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="mb-6 flex items-center gap-3">
-    <a href="{{ route('invoices.index') }}" class="text-gray-400 hover:text-gray-700 text-sm">&larr; Facturen</a>
+    @acl('invoices.view')<a href="{{ route('invoices.index') }}" class="text-gray-400 hover:text-gray-700 text-sm">&larr; Facturen</a>@endacl
     <h1 class="text-2xl font-bold text-gray-900">Lidmaatschap factureren</h1>
 </div>
 
@@ -70,9 +70,11 @@
                                class="rounded border-gray-300 text-bb-green-600">
                     </td>
                     <td class="px-4 py-3 font-medium text-gray-900">
-                        <a href="{{ route('members.show', $member) }}" class="hover:text-bb-green-700" target="_blank">
+                        @acl('members.view')<a href="{{ route('members.show', $member) }}" class="hover:text-bb-green-700" target="_blank">
                             {{ $member->full_name }}
-                        </a>
+                        </a>@else<span class="">
+                            {{ $member->full_name }}
+                        </span>@endacl
                     </td>
                     <td class="px-4 py-3 text-gray-500">{{ $member->company_name ?? 'â€”' }}</td>
                     <td class="px-4 py-3 text-gray-700">{{ $member->membershipType->name }}</td>
@@ -121,7 +123,7 @@
                 :class="{ 'opacity-50 cursor-not-allowed': selected === 0 }">
             Facturen aanmaken (<span x-text="selected"></span>)
         </button>
-        <a href="{{ route('invoices.index') }}" class="text-sm text-gray-600 hover:text-gray-800 px-4 py-2">Annuleren</a>
+        @acl('invoices.view')<a href="{{ route('invoices.index') }}" class="text-sm text-gray-600 hover:text-gray-800 px-4 py-2">Annuleren</a>@endacl
     </div>
 </form>
 

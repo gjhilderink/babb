@@ -102,7 +102,11 @@
                     @forelse ($member->invoices as $invoice)
                     <tr>
                         <td class="px-4 py-3">
+                            @acl('invoices.view')
                             <a href="{{ route('invoices.show', $invoice) }}" class="text-bb-green-700 hover:underline">{{ $invoice->invoice_number }}</a>
+                            @else
+                            <span class="text-gray-900">{{ $invoice->invoice_number }}</span>
+                            @endacl
                         </td>
                         <td class="px-4 py-3 text-gray-600">{{ $invoice->issue_date->format('d-m-Y') }}</td>
                         <td class="px-4 py-3 font-medium">&euro; {{ number_format($invoice->total, 2, ',', '.') }}</td>

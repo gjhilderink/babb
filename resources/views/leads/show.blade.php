@@ -23,10 +23,10 @@
         </a>
         @endacl
         @else
-        <a href="{{ route('members.show', $lead->member) }}"
+        @acl('members.view')<a href="{{ route('members.show', $lead->member) }}"
            class="border border-bb-green-600 text-bb-green-700 hover:bg-bb-green-50 text-sm font-medium px-4 py-2 rounded-lg">
             Bekijk lid
-        </a>
+        </a>@endacl
         @endif
         @acl('leads.manage')
         <a href="{{ route('leads.edit', $lead) }}"
@@ -44,7 +44,7 @@
     </svg>
     <span>
         Omgezet naar lid op <strong>{{ $lead->converted_at->format('d-m-Y') }}</strong>.
-        <a href="{{ route('members.show', $lead->member) }}" class="underline ml-1">Bekijk het lidprofiel</a>
+        @acl('members.view')<a href="{{ route('members.show', $lead->member) }}" class="underline ml-1">Bekijk het lidprofiel</a>@endacl
     </span>
 </div>
 @endif
@@ -77,9 +77,11 @@
                     <dt class="text-gray-500 mb-0.5">Aangemeld door</dt>
                     @if ($lead->referredByMember)
                         <dd class="font-medium">
-                            <a href="{{ route('members.show', $lead->referredByMember) }}" class="text-bb-green-700 hover:underline">
+                            @acl('members.view')<a href="{{ route('members.show', $lead->referredByMember) }}" class="text-bb-green-700 hover:underline">
                                 {{ $lead->referredByMember->full_name }}
-                            </a>
+                            </a>@else<span class="text-bb-green-700">
+                                {{ $lead->referredByMember->full_name }}
+                            </span>@endacl
                             <span class="text-gray-400 text-xs ml-1">(lid)</span>
                         </dd>
                     @elseif ($lead->referred_by_name)

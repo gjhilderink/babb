@@ -77,10 +77,12 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                 </td>
                 <td class="px-5 py-3">
                     @if ($task->meeting)
-                        <a href="{{ route('meetings.show', $task->meeting) }}"
+                        @acl('meetings.view')<a href="{{ route('meetings.show', $task->meeting) }}"
                            class="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded font-medium hover:underline">
                             {{ Str::limit($task->meeting->title, 25) }}
-                        </a>
+                        </a>@else<span class="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded font-medium">
+                            {{ Str::limit($task->meeting->title, 25) }}
+                        </span>@endacl
                     @else
                         <span class="text-xs text-gray-400">Algemeen</span>
                     @endif
@@ -127,9 +129,11 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
             <tr class="hover:bg-gray-50 bg-blue-50/20">
                 <td class="px-5 py-3">
                     <div class="font-medium text-gray-900">
-                        <a href="{{ route('leads.show', $lead) }}" class="hover:text-bb-green-700 hover:underline">
+                        @acl('leads.view')<a href="{{ route('leads.show', $lead) }}" class="hover:text-bb-green-700 hover:underline">
                             {{ $lead->full_name }}
-                        </a>
+                        </a>@else<span class="">
+                            {{ $lead->full_name }}
+                        </span>@endacl
                     </div>
                     <div class="text-xs text-gray-500 mt-0.5">{{ Str::limit($lead->action_required, 80) }}</div>
                 </td>
@@ -146,10 +150,10 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                     @endif
                 </td>
                 <td class="px-5 py-3">
-                    <a href="{{ route('leads.show', $lead) }}"
+                    @acl('leads.view')<a href="{{ route('leads.show', $lead) }}"
                        class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-medium hover:underline">
                         Lead
-                    </a>
+                    </a>@endacl
                 </td>
                 <td class="px-5 py-3">
                     <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('leads.manage'))>
@@ -181,7 +185,7 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                     </fieldset>
                 </td>
                 <td class="px-5 py-3 text-right">
-                    <a href="{{ route('leads.show', $lead) }}" class="text-xs text-gray-400 hover:underline">lead</a>
+                    @acl('leads.view')<a href="{{ route('leads.show', $lead) }}" class="text-xs text-gray-400 hover:underline">lead</a>@endacl
                 </td>
             </tr>
             @endforeach
@@ -205,10 +209,12 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                     @endif
                 </td>
                 <td class="px-5 py-3">
-                    <a href="{{ route('events.show', $task->event) }}"
+                    @acl('events.view')<a href="{{ route('events.show', $task->event) }}"
                        class="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded font-medium hover:underline">
                         {{ Str::limit($task->event->title, 25) }}
-                    </a>
+                    </a>@else<span class="text-xs bg-orange-50 text-orange-700 px-2 py-0.5 rounded font-medium">
+                        {{ Str::limit($task->event->title, 25) }}
+                    </span>@endacl
                 </td>
                 <td class="px-5 py-3">
                     <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('events.manage'))>
@@ -240,7 +246,7 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                     </fieldset>
                 </td>
                 <td class="px-5 py-3 text-right">
-                    <a href="{{ route('events.show', $task->event) }}" class="text-xs text-gray-400 hover:underline">evenement</a>
+                    @acl('events.view')<a href="{{ route('events.show', $task->event) }}" class="text-xs text-gray-400 hover:underline">evenement</a>@endacl
                 </td>
             </tr>
             @endforeach

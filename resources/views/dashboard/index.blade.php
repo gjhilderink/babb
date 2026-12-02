@@ -64,9 +64,11 @@
                     {{ $task->status === 'open' ? 'Open' : 'Bezig' }}
                 </span>
                 <span class="text-gray-900 truncate">{{ $task->description }}</span>
-                <a href="{{ route('events.show', $task->event) }}" class="text-xs text-gray-400 hover:text-bb-green-600 hover:underline shrink-0">
+                @acl('events.view')<a href="{{ route('events.show', $task->event) }}" class="text-xs text-gray-400 hover:text-bb-green-600 hover:underline shrink-0">
                     {{ $task->event->title }}
-                </a>
+                </a>@else<span class="text-xs text-gray-400 shrink-0">
+                    {{ $task->event->title }}
+                </span>@endacl
             </div>
             @if ($task->due_date)
             <span class="text-xs shrink-0 {{ $task->due_date->isPast() ? 'text-bb-red-600 font-semibold' : 'text-gray-500' }}">
@@ -83,9 +85,11 @@
                     {{ $lead->statusLabel() }}
                 </span>
                 <div class="min-w-0">
-                    <a href="{{ route('leads.show', $lead) }}" class="font-medium text-bb-green-700 hover:underline">
+                    @acl('leads.view')<a href="{{ route('leads.show', $lead) }}" class="font-medium text-bb-green-700 hover:underline">
                         {{ $lead->full_name }}
-                    </a>
+                    </a>@else<span class="font-medium text-bb-green-700">
+                        {{ $lead->full_name }}
+                    </span>@endacl
                     @if ($lead->action_required)
                     <div class="text-xs text-gray-500 mt-0.5">{{ Str::limit($lead->action_required, 80) }}</div>
                     @endif
@@ -133,13 +137,13 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-200">
         <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
             <h2 class="font-semibold text-gray-800">Recente facturen</h2>
-            <a href="{{ route('invoices.index') }}" class="text-xs text-bb-green-600 hover:underline">Alle facturen</a>
+            @acl('invoices.view')<a href="{{ route('invoices.index') }}" class="text-xs text-bb-green-600 hover:underline">Alle facturen</a>@endacl
         </div>
         <ul class="divide-y divide-gray-100">
             @forelse ($recentInvoices as $invoice)
             <li class="px-5 py-3 flex justify-between items-center text-sm">
                 <div>
-                    <a href="{{ route('invoices.show', $invoice) }}" class="font-medium text-bb-green-700 hover:underline">{{ $invoice->invoice_number }}</a>
+                    @acl('invoices.view')<a href="{{ route('invoices.show', $invoice) }}" class="font-medium text-bb-green-700 hover:underline">{{ $invoice->invoice_number }}</a>@else<span class="font-medium text-bb-green-700">{{ $invoice->invoice_number }}</span>@endacl
                     <span class="text-gray-500 ml-2">{{ $invoice->member->full_name }}</span>
                 </div>
                 <div class="flex items-center gap-3">
@@ -163,15 +167,17 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-200">
         <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
             <h2 class="font-semibold text-gray-800">Aankomende evenementen</h2>
-            <a href="{{ route('events.index') }}" class="text-xs text-bb-green-600 hover:underline">Alle evenementen</a>
+            @acl('events.view')<a href="{{ route('events.index') }}" class="text-xs text-bb-green-600 hover:underline">Alle evenementen</a>@endacl
         </div>
         <ul class="divide-y divide-gray-100">
             @forelse ($upcomingEvents as $event)
             <li class="px-5 py-3 text-sm">
                 <div class="flex justify-between items-start gap-2">
-                    <a href="{{ route('events.show', $event) }}" class="font-medium text-bb-green-700 hover:underline leading-snug">
+                    @acl('events.view')<a href="{{ route('events.show', $event) }}" class="font-medium text-bb-green-700 hover:underline leading-snug">
                         {{ $event->title }}
-                    </a>
+                    </a>@else<span class="font-medium text-bb-green-700 leading-snug">
+                        {{ $event->title }}
+                    </span>@endacl
                     <span class="px-2 py-0.5 rounded-full text-xs font-medium shrink-0
                         {{ $event->status === 'bevestigd' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500' }}">
                         {{ ucfirst($event->status) }}
@@ -197,13 +203,13 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-200">
         <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
             <h2 class="font-semibold text-gray-800">Lidmaatschappen verlopen binnenkort</h2>
-            <a href="{{ route('members.index') }}" class="text-xs text-bb-green-600 hover:underline">Alle leden</a>
+            @acl('members.view')<a href="{{ route('members.index') }}" class="text-xs text-bb-green-600 hover:underline">Alle leden</a>@endacl
         </div>
         <ul class="divide-y divide-gray-100">
             @forelse ($expiringMemberships as $member)
             <li class="px-5 py-3 flex justify-between items-center text-sm">
                 <div>
-                    <a href="{{ route('members.show', $member) }}" class="font-medium text-bb-green-700 hover:underline">{{ $member->full_name }}</a>
+                    @acl('members.view')<a href="{{ route('members.show', $member) }}" class="font-medium text-bb-green-700 hover:underline">{{ $member->full_name }}</a>@else<span class="font-medium text-bb-green-700">{{ $member->full_name }}</span>@endacl
                     <span class="text-gray-400 ml-2 text-xs">{{ $member->membershipType?->name }}</span>
                 </div>
                 <span class="text-orange-600 font-medium">{{ $member->membership_end->format('d-m-Y') }}</span>
@@ -220,7 +226,7 @@
 <div class="mt-6 bg-white rounded-xl shadow-sm border border-gray-200">
     <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
         <h2 class="font-semibold text-gray-800">Actieve leads</h2>
-        <a href="{{ route('leads.index') }}" class="text-xs text-bb-green-600 hover:underline">Alle leads</a>
+        @acl('leads.view')<a href="{{ route('leads.index') }}" class="text-xs text-bb-green-600 hover:underline">Alle leads</a>@endacl
     </div>
     <ul class="divide-y divide-gray-100">
         @foreach ($recentLeads as $lead)
@@ -229,9 +235,11 @@
                 <span class="px-2 py-0.5 rounded-full text-xs font-medium {{ $lead->statusColor() }}">
                     {{ $lead->statusLabel() }}
                 </span>
-                <a href="{{ route('leads.show', $lead) }}" class="font-medium text-bb-green-700 hover:underline">
+                @acl('leads.view')<a href="{{ route('leads.show', $lead) }}" class="font-medium text-bb-green-700 hover:underline">
                     {{ $lead->full_name }}
-                </a>
+                </a>@else<span class="font-medium text-bb-green-700">
+                    {{ $lead->full_name }}
+                </span>@endacl
                 @if ($lead->company_name)
                     <span class="text-gray-400 text-xs hidden sm:inline">{{ $lead->company_name }}</span>
                 @endif

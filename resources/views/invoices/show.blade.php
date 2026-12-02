@@ -90,7 +90,7 @@
             <dl class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-6">
                 <div>
                     <dt class="text-gray-500 mb-1">Lid</dt>
-                    <dd><a href="{{ route('members.show', $invoice->member) }}" class="font-medium text-bb-green-700 hover:underline">{{ $invoice->member->full_name }}</a></dd>
+                    <dd>@acl('members.view')<a href="{{ route('members.show', $invoice->member) }}" class="font-medium text-bb-green-700 hover:underline">{{ $invoice->member->full_name }}</a>@else<span class="font-medium text-bb-green-700">{{ $invoice->member->full_name }}</span>@endacl</dd>
                     @if ($invoice->member->company_name)
                         <dd class="text-gray-500 text-xs">{{ $invoice->member->company_name }}</dd>
                     @endif

@@ -58,9 +58,9 @@
             </a>
             @endacl
             @else
-            <a href="{{ route('members.show', $lead->member) }}" class="text-xs text-gray-500 hover:underline">
+            @acl('members.view')<a href="{{ route('members.show', $lead->member) }}" class="text-xs text-gray-500 hover:underline">
                 Lid bekijken
-            </a>
+            </a>@endacl
             @endif
             @acl('leads.manage')
             <form method="POST" action="{{ route('leads.destroy', $lead) }}"
@@ -100,9 +100,11 @@
                     <td class="px-4 py-3 text-gray-600 hidden md:table-cell">{{ $lead->company_name ?? '—' }}</td>
                     <td class="px-4 py-3 text-gray-600">
                         @if ($lead->referredByMember)
-                            <a href="{{ route('members.show', $lead->referredByMember) }}" class="text-bb-green-600 hover:underline text-xs">
+                            @acl('members.view')<a href="{{ route('members.show', $lead->referredByMember) }}" class="text-bb-green-600 hover:underline text-xs">
                                 {{ $lead->referredByMember->full_name }}
-                            </a>
+                            </a>@else<span class="text-bb-green-600 text-xs">
+                                {{ $lead->referredByMember->full_name }}
+                            </span>@endacl
                         @elseif ($lead->referred_by_name)
                             {{ $lead->referred_by_name }}
                         @else
@@ -124,7 +126,7 @@
                         </a>
                         @endacl
                         @else
-                        <a href="{{ route('members.show', $lead->member) }}" class="text-xs text-gray-500 hover:underline mr-2">Lid</a>
+                        @acl('members.view')<a href="{{ route('members.show', $lead->member) }}" class="text-xs text-gray-500 hover:underline mr-2">Lid</a>@endacl
                         @endif
                         @acl('leads.manage')
                         <a href="{{ route('leads.edit', $lead) }}" class="text-xs text-bb-green-600 hover:underline mr-3">Bewerken</a>
