@@ -146,43 +146,38 @@
 </div>
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200 text-sm">
-            <thead class="bg-gray-50">
+            <thead class="bg-gray-50 text-xs">
                 <tr>
-                    <th class="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th class="px-3 py-2 text-left font-semibold text-gray-600">
                         <a href="{{ $sortUrl('last_name') }}" class="hover:text-gray-900 inline-flex items-center gap-1">Naam {!! $sortIcon('last_name') !!}</a>
+                        <span class="text-gray-300 font-normal mx-1">/</span>
+                        <a href="{{ $sortUrl('company_name') }}" class="hover:text-gray-900 inline-flex items-center gap-1 font-normal">Bedrijf {!! $sortIcon('company_name') !!}</a>
                     </th>
-                    <th class="px-4 py-3 text-left font-semibold text-gray-600 hidden lg:table-cell">
-                        <a href="{{ $sortUrl('email') }}" class="hover:text-gray-900 inline-flex items-center gap-1">E-mail {!! $sortIcon('email') !!}</a>
-                    </th>
-                    <th class="px-4 py-3 text-left font-semibold text-gray-600 hidden md:table-cell">
-                        <a href="{{ $sortUrl('company_name') }}" class="hover:text-gray-900 inline-flex items-center gap-1">Bedrijf {!! $sortIcon('company_name') !!}</a>
-                    </th>
-                    <th class="px-4 py-3 text-left font-semibold text-gray-600">Lidmaatschap</th>
-                    <th class="px-4 py-3 text-left font-semibold text-gray-600">
+                    <th class="px-3 py-2 text-left font-semibold text-gray-600">Lidmaatschap</th>
+                    <th class="px-3 py-2 text-left font-semibold text-gray-600">
                         <a href="{{ $sortUrl('status') }}" class="hover:text-gray-900 inline-flex items-center gap-1">Status {!! $sortIcon('status') !!}</a>
                     </th>
-                    <th class="px-4 py-3 text-left font-semibold text-gray-600 hidden md:table-cell">
-                        <a href="{{ $sortUrl('membership_start') }}" class="hover:text-gray-900 inline-flex items-center gap-1">Lid sinds {!! $sortIcon('membership_start') !!}</a>
+                    <th class="px-3 py-2 text-left font-semibold text-gray-600 hidden md:table-cell">
+                        <a href="{{ $sortUrl('membership_start') }}" class="hover:text-gray-900 inline-flex items-center gap-1">Periode {!! $sortIcon('membership_start') !!}</a>
                     </th>
-                    <th class="px-4 py-3 text-left font-semibold text-gray-600 hidden lg:table-cell">
-                        <a href="{{ $sortUrl('membership_end') }}" class="hover:text-gray-900 inline-flex items-center gap-1">Verloopt {!! $sortIcon('membership_end') !!}</a>
-                    </th>
-                    <th class="px-4 py-3"></th>
+                    <th class="px-3 py-2"></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 @forelse ($members as $member)
-                <tr class="hover:bg-gray-50">
-                    <td class="px-4 py-3 font-medium text-gray-900">
-                        <a href="{{ route('members.show', $member) }}" class="text-bb-green-700 hover:underline">{{ $member->full_name }}</a>
+                <tr class="hover:bg-gray-50 align-top">
+                    <td class="px-3 py-2 max-w-[18rem]">
+                        <a href="{{ route('members.show', $member) }}" class="font-medium text-bb-green-700 hover:underline">{{ $member->full_name }}</a>
+                        <div class="text-xs text-gray-500 truncate" title="{{ $member->company_name }}{{ $member->company_name ? ' · ' : '' }}{{ $member->email }}">
+                            @if ($member->company_name){{ $member->company_name }}<span class="hidden lg:inline"> · </span>@endif
+                            <span class="hidden lg:inline">{{ $member->email }}</span>
+                        </div>
                     </td>
-                    <td class="px-4 py-3 text-gray-600 hidden lg:table-cell">{{ $member->email }}</td>
-                    <td class="px-4 py-3 text-gray-600 hidden md:table-cell">{{ $member->company_name ?? '—' }}</td>
-                    <td class="px-4 py-3 text-gray-600">
-                        @include('members._membership_type_select')
+                    <td class="px-3 py-2 text-gray-600 max-w-[14rem]">
+                        <div class="[&_select]:max-w-[13rem] [&_select]:truncate">@include('members._membership_type_select')</div>
                         @include('members._korting_badge')
                     </td>
-                    <td class="px-4 py-3">
+                    <td class="px-3 py-2">
                         <span class="px-2 py-0.5 rounded-full text-xs font-medium
                             {{ $member->status === 'active' ? 'bg-green-100 text-green-700' : '' }}
                             {{ $member->status === 'inactive' ? 'bg-gray-100 text-gray-600' : '' }}
@@ -190,24 +185,30 @@
                             {{ ucfirst($member->status) }}
                         </span>
                     </td>
-                    <td class="px-4 py-3 text-gray-600 hidden md:table-cell whitespace-nowrap">@include('members._membership_start_input')</td>
-                    <td class="px-4 py-3 text-gray-600 hidden lg:table-cell">{{ $member->membership_end?->format('d-m-Y') ?? '—' }}</td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <td class="px-3 py-2 text-gray-600 hidden md:table-cell whitespace-nowrap">
+                        @include('members._membership_start_input')
+                        @if ($member->membership_end)
+                        <div class="text-xs text-gray-500 px-1">t/m {{ $member->membership_end->format('d-m-Y') }}</div>
+                        @endif
+                    </td>
+                    <td class="px-3 py-2 text-right whitespace-nowrap">
                         @acl('members.manage')
-                        <a href="{{ route('members.edit', $member) }}" class="text-xs text-bb-green-600 hover:underline mr-3">Bewerken</a>
-                        @endacl
-                        @acl('members.manage')
+                        <a href="{{ route('members.edit', $member) }}" title="Bewerken" class="inline-block p-1 text-gray-400 hover:text-bb-green-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 16.536 8 18l1.464-4.536z"/></svg>
+                        </a>
                         <form method="POST" action="{{ route('members.destroy', $member) }}" class="inline"
                               onsubmit="return confirm('{{ $member->full_name }} verwijderen? Dit kan niet ongedaan worden gemaakt.')">
                             @csrf @method('DELETE')
-                            <button type="submit" class="text-xs text-bb-red-600 hover:underline">Verwijderen</button>
+                            <button type="submit" title="Verwijderen" class="p-1 text-gray-400 hover:text-bb-red-600">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg>
+                            </button>
                         </form>
                         @endacl
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="px-4 py-8 text-center text-gray-400">Geen leden gevonden.</td>
+                    <td colspan="5" class="px-4 py-8 text-center text-gray-400">Geen leden gevonden.</td>
                 </tr>
                 @endforelse
             </tbody>
