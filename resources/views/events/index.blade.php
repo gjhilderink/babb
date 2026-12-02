@@ -4,10 +4,12 @@
 @section('content')
 <div class="flex justify-between items-center mb-6">
     <h1 class="text-2xl font-bold text-gray-900">Evenementen</h1>
+    @acl('events.manage')
     <a href="{{ route('events.create') }}"
        class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
         + Nieuw evenement
     </a>
+    @endacl
 </div>
 
 <form method="GET" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6 flex flex-wrap gap-3">
@@ -93,16 +95,20 @@
                class="text-sm border border-bb-green-600 hover:bg-bb-green-50 text-bb-green-700 font-medium px-3 py-1.5 rounded-lg">
                 Bekijken
             </a>
+            @acl('events.manage')
             <a href="{{ route('events.edit', $event) }}"
                class="text-sm bg-bb-green-600 hover:bg-bb-green-700 text-white px-3 py-1.5 rounded-lg">
                 Bewerken
             </a>
+            @endacl
         </div>
     </div>
     @empty
     <div class="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-400">
         Nog geen evenementen.
+        @acl('events.manage')
         <a href="{{ route('events.create') }}" class="text-bb-green-600 hover:underline ml-1">Maak het eerste evenement aan.</a>
+        @endacl
     </div>
     @endforelse
 </div>

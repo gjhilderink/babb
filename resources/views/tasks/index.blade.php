@@ -4,10 +4,12 @@
 @section('content')
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-bold text-gray-900">Taken</h1>
+    @acl('tasks.manage')
     <a href="{{ route('tasks.create') }}"
        class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
         + Nieuwe taak
     </a>
+    @endacl
 </div>
 
 {{-- Filters --}}
@@ -84,6 +86,7 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                     @endif
                 </td>
                 <td class="px-5 py-3">
+                    <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('tasks.manage'))>
                     <form method="POST" action="{{ route('tasks.priority', $task) }}">
                         @csrf @method('PATCH')
                         <select name="priority" onchange="this.form.submit()"
@@ -93,11 +96,13 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                             <option value="laag"   @selected($task->priority === 'laag')>Laag</option>
                         </select>
                     </form>
+                    </fieldset>
                 </td>
                 <td class="px-5 py-3 {{ $task->due_date && $task->due_date->isPast() && $task->status !== 'gereed' ? 'text-red-600 font-semibold' : 'text-gray-600' }}">
                     {{ $task->due_date ? $task->due_date->format('d-m-Y') : '—' }}
                 </td>
                 <td class="px-5 py-3">
+                    <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('tasks.manage'))>
                     <form method="POST" action="{{ route('tasks.status', $task) }}">
                         @csrf @method('PATCH')
                         <select name="status" onchange="this.form.submit()"
@@ -107,9 +112,12 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                             <option value="gereed" @selected($task->status === 'gereed')>Gereed</option>
                         </select>
                     </form>
+                    </fieldset>
                 </td>
                 <td class="px-5 py-3 text-right">
+                    @acl('tasks.manage')
                     <a href="{{ route('tasks.edit', $task) }}" class="text-xs text-bb-green-600 hover:underline font-medium">Bewerken</a>
+                    @endacl
                 </td>
             </tr>
             @endforeach
@@ -144,6 +152,7 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                     </a>
                 </td>
                 <td class="px-5 py-3">
+                    <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('leads.manage'))>
                     <form method="POST" action="{{ route('leads.priority', $lead) }}">
                         @csrf @method('PATCH')
                         <select name="priority" onchange="this.form.submit()"
@@ -153,9 +162,11 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                             <option value="laag"    @selected(($lead->priority ?? 'normaal') === 'laag')>Laag</option>
                         </select>
                     </form>
+                    </fieldset>
                 </td>
                 <td class="px-5 py-3 text-gray-600">—</td>
                 <td class="px-5 py-3">
+                    <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('leads.manage'))>
                     <form method="POST" action="{{ route('leads.status', $lead) }}">
                         @csrf @method('PATCH')
                         <select name="status" onchange="this.form.submit()"
@@ -167,6 +178,7 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                             <option value="verloren"   @selected($lead->status === 'verloren')>Verloren</option>
                         </select>
                     </form>
+                    </fieldset>
                 </td>
                 <td class="px-5 py-3 text-right">
                     <a href="{{ route('leads.show', $lead) }}" class="text-xs text-gray-400 hover:underline">lead</a>
@@ -199,6 +211,7 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                     </a>
                 </td>
                 <td class="px-5 py-3">
+                    <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('events.manage'))>
                     <form method="POST" action="{{ route('event-tasks.priority', $task) }}">
                         @csrf @method('PATCH')
                         <select name="priority" onchange="this.form.submit()"
@@ -208,11 +221,13 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                             <option value="laag"    @selected(($task->priority ?? 'normaal') === 'laag')>Laag</option>
                         </select>
                     </form>
+                    </fieldset>
                 </td>
                 <td class="px-5 py-3 {{ $task->due_date && $task->due_date->isPast() && $task->status !== 'gereed' ? 'text-red-600 font-semibold' : 'text-gray-600' }}">
                     {{ $task->due_date ? $task->due_date->format('d-m-Y') : '—' }}
                 </td>
                 <td class="px-5 py-3">
+                    <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('events.manage'))>
                     <form method="POST" action="{{ route('event-tasks.status', $task) }}">
                         @csrf @method('PATCH')
                         <select name="status" onchange="this.form.submit()"
@@ -222,6 +237,7 @@ $nextStatus     = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open'];
                             <option value="gereed" @selected($task->status === 'gereed')>Gereed</option>
                         </select>
                     </form>
+                    </fieldset>
                 </td>
                 <td class="px-5 py-3 text-right">
                     <a href="{{ route('events.show', $task->event) }}" class="text-xs text-gray-400 hover:underline">evenement</a>

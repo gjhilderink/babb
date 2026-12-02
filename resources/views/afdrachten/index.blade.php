@@ -4,10 +4,12 @@
 @section('content')
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-bold text-gray-900">Afdracht Bonboys</h1>
+    @acl('financieel.manage')
     <a href="{{ route('afdrachten.create') }}"
        class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
         + Nieuwe afdracht
     </a>
+    @endacl
 </div>
 
 @include('lidmaatschap_afdrachten._overzicht', ['soort' => 'bonboys', 'overzicht' => $lidmaatschapOverzicht])
@@ -73,6 +75,7 @@
                     {{ $afdracht->datum ? $afdracht->datum->format('d-m-Y') : '—' }}
                 </td>
                 <td class="px-5 py-3">
+                    <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('financieel.manage'))>
                     <form method="POST" action="{{ route('afdrachten.status', $afdracht) }}">
                         @csrf @method('PATCH')
                         <select name="status" onchange="this.form.submit()"
@@ -82,15 +85,20 @@
                             <option value="betaald"        @selected($afdracht->status === 'betaald')>Betaald</option>
                         </select>
                     </form>
+                    </fieldset>
                 </td>
                 <td class="px-5 py-3 text-gray-600">{{ $afdracht->creator->name }}</td>
                 <td class="px-5 py-3 text-right flex justify-end gap-3">
+                    @acl('financieel.manage')
                     <a href="{{ route('afdrachten.edit', $afdracht) }}" class="text-xs text-bb-green-600 hover:underline font-medium">Bewerken</a>
+                    @endacl
+                    @acl('financieel.manage')
                     <form method="POST" action="{{ route('afdrachten.destroy', $afdracht) }}"
                           onsubmit="return confirm('Afdracht verwijderen?')">
                         @csrf @method('DELETE')
                         <button type="submit" class="text-xs text-red-400 hover:text-red-600">Verwijderen</button>
                     </form>
+                    @endacl
                 </td>
             </tr>
             @endforeach

@@ -25,10 +25,13 @@
         </span>
     </div>
     <div class="flex flex-wrap gap-2">
+        @acl('events.manage')
         <a href="{{ route('events.edit', $event) }}"
            class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
             Bewerken
         </a>
+        @endacl
+        @acl('events.manage')
         <form method="POST" action="{{ route('events.destroy', $event) }}"
               onsubmit="return confirm('Evenement verwijderen?')">
             @csrf @method('DELETE')
@@ -37,6 +40,7 @@
                 Verwijderen
             </button>
         </form>
+        @endacl
     </div>
 </div>
 
@@ -90,6 +94,7 @@
                 @foreach ($event->tasks as $task)
                 <li class="px-5 py-3 flex items-center gap-4">
                     {{-- Status toggle --}}
+                    <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('events.manage'))>
                     <form method="POST" action="{{ route('event-tasks.status', $task) }}">
                         @csrf @method('PATCH')
                         @php
@@ -101,6 +106,7 @@
                             {{ ucfirst($task->status) }}
                         </button>
                     </form>
+                    </fieldset>
                     <div class="flex-1 min-w-0">
                         <span class="text-sm {{ $task->status === 'gereed' ? 'line-through text-gray-400' : 'text-gray-800' }}">
                             {{ $task->description }}
@@ -133,6 +139,7 @@
                     </span>
                     @endif
                     @if ($event->costs->filter(fn($c) => $c->receipt_path)->isNotEmpty())
+                    @acl('events.manage')
                     <form method="POST" action="{{ route('events.mail-declaratie', $event) }}"
                           onsubmit="return confirm('Declaratie mailen naar visionair.babb@mailtobasecone.com?')">
                         @csrf
@@ -141,6 +148,7 @@
                             ✉ Declaratie mailen
                         </button>
                     </form>
+                    @endacl
                     @endif
                 </div>
             </div>
@@ -173,13 +181,16 @@
                                    class="text-xs bg-blue-50 text-blue-700 hover:bg-blue-100 font-medium px-2 py-1 rounded">
                                     Bekijken
                                 </a>
+                                @acl('events.manage')
                                 <form method="POST" action="{{ route('event-costs.receipt.delete', $cost) }}"
                                       onsubmit="return confirm('Bijlage verwijderen?')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="text-xs text-red-500 hover:text-red-700 px-1">Verwijderen</button>
                                 </form>
+                                @endacl
                             </div>
                             @else
+                            @acl('events.manage')
                             <form method="POST" action="{{ route('event-costs.receipt', $cost) }}"
                                   enctype="multipart/form-data" id="receipt-form-{{ $cost->id }}">
                                 @csrf
@@ -193,6 +204,7 @@
                                     &#8593; Uploaden
                                 </button>
                             </form>
+                            @endacl
                             @endif
                         </td>
                     </tr>

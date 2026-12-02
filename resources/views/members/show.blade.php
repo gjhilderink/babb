@@ -12,14 +12,18 @@
         </span>
     </div>
     <div class="flex flex-wrap gap-2">
+        @acl('invoices.create')
         <a href="{{ route('invoices.create', ['member_id' => $member->id]) }}"
            class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
             + Nieuwe factuur
         </a>
+        @endacl
+        @acl('members.manage')
         <a href="{{ route('members.edit', $member) }}"
            class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
             Bewerken
         </a>
+        @endacl
     </div>
 </div>
 
@@ -81,7 +85,9 @@
         <div class="bg-white rounded-xl shadow-sm border border-gray-200">
             <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
                 <h2 class="font-semibold text-gray-800">Facturen</h2>
+                @acl('invoices.create')
                 <a href="{{ route('invoices.create', ['member_id' => $member->id]) }}" class="text-xs text-bb-green-600 hover:underline">+ Nieuwe factuur</a>
+                @endacl
             </div>
             <div class="overflow-x-auto"><table class="min-w-full divide-y divide-gray-100 text-sm">
                 <thead class="bg-gray-50">

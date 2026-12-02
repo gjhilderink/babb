@@ -30,6 +30,10 @@ class AclService
                 'events.view'   => 'Evenementen inzien',
                 'events.manage' => 'Evenementen aanmaken / bewerken / verwijderen',
             ],
+            'Taken' => [
+                'tasks.view'   => 'Taken inzien',
+                'tasks.manage' => 'Taken aanmaken / bewerken / status wijzigen',
+            ],
             'Vergaderingen' => [
                 'meetings.view'   => 'Vergaderingen inzien',
                 'meetings.manage' => 'Vergaderingen aanmaken / bewerken / verwijderen',
@@ -79,6 +83,8 @@ class AclService
     {
         $bestuur   = array_fill_keys(static::allKeys(), true);
         $gebruiker = array_fill_keys(static::allKeys(), false);
+        $gebruiker['tasks.view']   = true;
+        $gebruiker['tasks.manage'] = true;
         $sponsorcommissie = array_fill_keys(static::allKeys(), false);
         $sponsorcommissie['sponsorcommissie.view'] = true;
 

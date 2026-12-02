@@ -12,6 +12,7 @@
     </div>
     <div class="flex flex-wrap gap-2">
         @if (!$lead->isConverted())
+        @acl('leads.manage')
         <a href="{{ route('leads.convert-form', $lead) }}"
            class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -20,16 +21,19 @@
             </svg>
             Omzetten naar lid
         </a>
+        @endacl
         @else
         <a href="{{ route('members.show', $lead->member) }}"
            class="border border-bb-green-600 text-bb-green-700 hover:bg-bb-green-50 text-sm font-medium px-4 py-2 rounded-lg">
             Bekijk lid
         </a>
         @endif
+        @acl('leads.manage')
         <a href="{{ route('leads.edit', $lead) }}"
            class="border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg">
             Bewerken
         </a>
+        @endacl
     </div>
 </div>
 
@@ -107,6 +111,7 @@
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <h2 class="font-semibold text-gray-800 mb-3">Status wijzigen</h2>
+            <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('leads.manage'))>
             <form method="POST" action="{{ route('leads.update', $lead) }}">
                 @csrf @method('PUT')
                 <input type="hidden" name="first_name" value="{{ $lead->first_name }}">
@@ -125,10 +130,11 @@
                         <option value="{{ $val }}" @selected($lead->status === $val)>{{ $label }}</option>
                     @endforeach
                 </select>
-                <button type="submit" class="w-full bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium py-2 rounded-lg">
+                <button type="submit" data-acl-verberg class="w-full bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium py-2 rounded-lg">
                     Status opslaan
                 </button>
             </form>
+            </fieldset>
         </div>
     </div>
 </div>

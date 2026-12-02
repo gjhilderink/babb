@@ -29,6 +29,9 @@ class DashboardController extends Controller
             ->orderBy('due_date')
             ->limit(10)
             ->get();
+        if (!\App\Services\AclService::allowed('tasks.view')) {
+            $myTasks = collect();
+        }
 
         $myLeads = Lead::where('assigned_to_user_id', $user->id)
             ->whereNotIn('status', ['gewonnen', 'verloren'])

@@ -143,6 +143,7 @@ $myNote = $meeting->noteByUser(auth()->id());
             <ul class="divide-y divide-gray-100">
                 @foreach ($meeting->tasks->sortBy('due_date') as $task)
                 <li class="px-5 py-3 flex items-center gap-3 text-sm">
+                    <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('tasks.manage'))>
                     <form method="POST" action="{{ route('tasks.status', $task) }}">
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="{{ $nextStatus[$task->status] }}">
@@ -150,6 +151,7 @@ $myNote = $meeting->noteByUser(auth()->id());
                             {{ ucfirst($task->status) }}
                         </button>
                     </form>
+                    </fieldset>
                     <div class="flex-1 min-w-0">
                         <span class="{{ $task->status === 'gereed' ? 'line-through text-gray-400' : 'text-gray-800' }}">
                             {{ $task->title }}
@@ -162,7 +164,9 @@ $myNote = $meeting->noteByUser(auth()->id());
                             {{ $task->due_date->format('d-m-Y') }}
                         </span>
                         @endif
+                        @acl('tasks.manage')
                         <a href="{{ route('tasks.edit', $task) }}" class="text-gray-300 hover:text-bb-green-600">bewerken</a>
+                        @endacl
                     </div>
                 </li>
                 @endforeach

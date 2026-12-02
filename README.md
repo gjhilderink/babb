@@ -68,7 +68,7 @@ Defaults below; bestuur and sponsorcommissie permissions are set per module unde
 | Dashboard | ✓ | ✓ | ✓ | ✓ |
 | Leden, leads, evenementen, facturen | ✓ | ✓ | ACL | — |
 | Vergaderingen | ✓ | ✓ | ACL | ACL |
-| Taken | ✓ | ✓ | ✓ | ✓ |
+| Taken (`tasks.view` / `tasks.manage`) | ✓ | ✓ | ACL (standaard uit) | ✓ |
 | Factuur verzenden | ✓ | — | — | — |
 | Afdracht Bonboys, reserveringen, overige kosten | ✓ | ✓ | ACL | — |
 | Afdracht sponsorcommissie | ✓ | ✓ | ✓ (inzien) | — |

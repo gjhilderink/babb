@@ -18,7 +18,7 @@
 </div>
 
 {{-- Nieuwe reservering --}}
-<form method="POST" action="{{ route('evenement-reserveringen.store') }}"
+@acl('financieel.manage')<form method="POST" action="{{ route('evenement-reserveringen.store') }}"
       class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6 flex flex-wrap items-end gap-3">
     @csrf
     <div x-data="{ j: {{ (int) old('jaar', Seizoen::huidig()) }} }">
@@ -44,7 +44,7 @@
     <button type="submit" class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
         + Reservering toevoegen
     </button>
-</form>
+</form>@endacl
 
 <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
     @if ($reserveringen->isEmpty())
@@ -66,6 +66,7 @@
             <tr class="hover:bg-gray-50">
                 <td class="px-5 py-3 whitespace-nowrap"><span class="font-medium text-gray-900">{{ $reservering->jaar }}</span> <span class="text-xs text-gray-500">seizoen {{ Seizoen::label($reservering->jaar) }}</span></td>
                 <td class="px-5 py-3">
+                    <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('financieel.manage'))>
                     <form method="POST" action="{{ route('evenement-reserveringen.update', $reservering) }}" class="flex flex-wrap items-center gap-2">
                         @csrf @method('PUT')
                         <input type="hidden" name="jaar" value="{{ $reservering->jaar }}">
@@ -76,17 +77,20 @@
                         </div>
                         <input type="text" name="omschrijving" maxlength="255" value="{{ $reservering->omschrijving }}" placeholder="Omschrijving"
                                class="border border-gray-300 rounded-lg px-2 py-1 text-sm flex-1 min-w-[10rem]">
-                        <button type="submit" class="text-xs text-bb-green-600 hover:underline font-medium">Opslaan</button>
+                        <button type="submit" data-acl-verberg class="text-xs text-bb-green-600 hover:underline font-medium">Opslaan</button>
                     </form>
+                    </fieldset>
                 </td>
                 <td class="px-5 py-3 text-right text-gray-600">{{ $reservering->aantal_leden }}</td>
                 <td class="px-5 py-3 text-right whitespace-nowrap font-semibold">{{ $euro($reservering->totaal) }}</td>
                 <td class="px-5 py-3 text-right">
+                    @acl('financieel.manage')
                     <form method="POST" action="{{ route('evenement-reserveringen.destroy', $reservering) }}"
                           onsubmit="return confirm('Evenementenreservering voor seizoen {{ Seizoen::label($reservering->jaar) }} verwijderen?')">
                         @csrf @method('DELETE')
                         <button type="submit" class="text-xs text-red-400 hover:text-red-600">Verwijderen</button>
                     </form>
+                    @endacl
                 </td>
             </tr>
             @endforeach

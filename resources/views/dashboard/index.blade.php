@@ -22,6 +22,7 @@
         @foreach ($myTasks as $task)
         <li class="px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
             <div class="flex items-center gap-3 min-w-0">
+                <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('tasks.manage'))>
                 <form method="POST" action="{{ route('tasks.status', $task) }}">
                     @csrf @method('PATCH')
                     @php $nextStatus = ['open' => 'bezig', 'bezig' => 'gereed', 'gereed' => 'open']; @endphp
@@ -31,6 +32,7 @@
                         {{ ucfirst($task->status) }}
                     </button>
                 </form>
+                </fieldset>
                 <div class="min-w-0">
                     <span class="text-gray-900">{{ $task->title }}</span>
                     @if ($task->description)
@@ -47,7 +49,9 @@
                     {{ $task->due_date->format('d-m-Y') }}@if ($task->due_date->isPast()) &#9650;@endif
                 </span>
                 @endif
+                @acl('tasks.manage')
                 <a href="{{ route('tasks.edit', $task) }}" class="text-xs text-gray-400 hover:text-bb-green-600">bewerken</a>
+                @endacl
             </div>
         </li>
         @endforeach
@@ -236,10 +240,12 @@
                 @if ($lead->assignedTo)
                     <span class="text-xs text-gray-500">{{ $lead->assignedTo->name }}</span>
                 @endif
+                @acl('leads.manage')
                 <a href="{{ route('leads.convert-form', $lead) }}"
                    class="text-xs bg-bb-green-600 hover:bg-bb-green-700 text-white px-2.5 py-1 rounded-lg font-medium">
                     Omzetten
                 </a>
+                @endacl
             </div>
         </li>
         @endforeach

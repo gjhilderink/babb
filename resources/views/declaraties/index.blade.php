@@ -5,10 +5,12 @@
 @section('content')
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-2xl font-bold text-gray-900">Overige kosten & Declaraties</h1>
+    @acl('financieel.manage')
     <a href="{{ route('declaraties.create') }}"
        class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
         + Nieuwe declaratie
     </a>
+    @endacl
 </div>
 
 {{-- Seizoen selector (1 sep t/m 31 aug) --}}
@@ -108,6 +110,7 @@
                 </td>
                 <td class="px-5 py-3 text-gray-600">{{ $declaratie->creator->name }}</td>
                 <td class="px-5 py-3">
+                    <fieldset class="contents" @disabled(! \App\Services\AclService::allowed('financieel.manage'))>
                     <form method="POST" action="{{ route('declaraties.status', $declaratie) }}">
                         @csrf @method('PATCH')
                         <select name="status" onchange="this.form.submit()"
@@ -118,15 +121,20 @@
                             <option value="afgewezen"   @selected($declaratie->status === 'afgewezen')>Afgewezen</option>
                         </select>
                     </form>
+                    </fieldset>
                 </td>
                 <td class="px-5 py-3 text-right">
                     <div class="flex justify-end gap-3">
+                        @acl('financieel.manage')
                         <a href="{{ route('declaraties.edit', $declaratie) }}" class="text-xs text-bb-green-600 hover:underline font-medium">Bewerken</a>
+                        @endacl
+                        @acl('financieel.manage')
                         <form method="POST" action="{{ route('declaraties.destroy', $declaratie) }}"
                               onsubmit="return confirm('Declaratie verwijderen?')">
                             @csrf @method('DELETE')
                             <button type="submit" class="text-xs text-red-400 hover:text-red-600">Verwijderen</button>
                         </form>
+                        @endacl
                     </div>
                 </td>
             </tr>

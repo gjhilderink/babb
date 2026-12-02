@@ -15,6 +15,7 @@
         </a>
 
         {{-- Import trigger --}}
+        @acl('members.manage')
         <button type="button" onclick="document.getElementById('import-panel').classList.toggle('hidden')"
                 class="inline-flex items-center gap-1.5 bg-white border border-gray-300 hover:border-gray-400 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -22,15 +23,19 @@
             </svg>
             Importeren
         </button>
+        @endacl
 
+        @acl('members.manage')
         <a href="{{ route('members.create') }}"
            class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
             + Nieuw lid
         </a>
+        @endacl
     </div>
 </div>
 
 {{-- Import panel --}}
+@acl('members.manage')
 <div id="import-panel" class="hidden mb-6 bg-white rounded-xl shadow-sm border border-gray-200 p-5">
     <h2 class="font-semibold text-gray-800 mb-1">Leden importeren via CSV</h2>
     <p class="text-xs text-gray-500 mb-3">
@@ -48,6 +53,7 @@
         </button>
     </form>
 </div>
+@endacl
 
 @php
     $sortUrl = fn(string $col) => route('members.index', array_merge(request()->except(['sort','dir','page']), [
@@ -113,12 +119,16 @@
         </div>
         <div class="mt-3 flex gap-3">
             <a href="{{ route('members.show', $member) }}" class="text-xs text-bb-green-600 font-medium hover:underline">Bekijken</a>
+            @acl('members.manage')
             <a href="{{ route('members.edit', $member) }}" class="text-xs text-bb-green-600 font-medium hover:underline">Bewerken</a>
+            @endacl
+            @acl('members.manage')
             <form method="POST" action="{{ route('members.destroy', $member) }}"
                   onsubmit="return confirm('{{ $member->full_name }} verwijderen? Dit kan niet ongedaan worden gemaakt.')">
                 @csrf @method('DELETE')
                 <button type="submit" class="text-xs text-bb-red-600 font-medium hover:underline">Verwijderen</button>
             </form>
+            @endacl
         </div>
     </div>
     @empty
@@ -183,12 +193,16 @@
                     <td class="px-4 py-3 text-gray-600 hidden md:table-cell whitespace-nowrap">@include('members._membership_start_input')</td>
                     <td class="px-4 py-3 text-gray-600 hidden lg:table-cell">{{ $member->membership_end?->format('d-m-Y') ?? '—' }}</td>
                     <td class="px-4 py-3 text-right whitespace-nowrap">
+                        @acl('members.manage')
                         <a href="{{ route('members.edit', $member) }}" class="text-xs text-bb-green-600 hover:underline mr-3">Bewerken</a>
+                        @endacl
+                        @acl('members.manage')
                         <form method="POST" action="{{ route('members.destroy', $member) }}" class="inline"
                               onsubmit="return confirm('{{ $member->full_name }} verwijderen? Dit kan niet ongedaan worden gemaakt.')">
                             @csrf @method('DELETE')
                             <button type="submit" class="text-xs text-bb-red-600 hover:underline">Verwijderen</button>
                         </form>
+                        @endacl
                     </td>
                 </tr>
                 @empty

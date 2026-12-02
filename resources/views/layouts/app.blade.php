@@ -25,6 +25,9 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         [x-cloak] { display: none !important; }
+        /* Formulieren zonder bewerkrecht: waarde tonen, niet wijzigbaar */
+        fieldset:disabled :is(select, input, textarea, button) { cursor: default; opacity: 1; color: inherit; }
+        fieldset:disabled [data-acl-verberg] { display: none; }
         .bg-bb-green-50  { background-color: #f0f8e8; }
         .bg-bb-green-100 { background-color: #dff0c4; }
         .bg-bb-green-400 { background-color: #7bc43a; }
@@ -128,7 +131,7 @@
                     Vergaderingen
                 </a>
                 @endif
-                @if(!auth()->user()->isGebruiker())
+                @if(\App\Services\AclService::allowed('tasks.view'))
                 <a href="{{ route('tasks.index') }}"
                    class="px-3 py-2 rounded text-sm font-medium transition-colors flex items-center gap-1.5 {{ request()->routeIs('tasks*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                     Taken
@@ -308,7 +311,7 @@
                 Vergaderingen
             </a>
             @endif
-            @if(!auth()->user()->isGebruiker())
+            @if(\App\Services\AclService::allowed('tasks.view'))
             <a href="{{ route('tasks.index') }}" @click="open=false"
                class="flex items-center justify-between px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('tasks*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 <span>Taken</span>
