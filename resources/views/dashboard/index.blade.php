@@ -203,7 +203,7 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-200">
         <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
             <h2 class="font-semibold text-gray-800">Lidmaatschappen verlopen binnenkort</h2>
-            @acl('members.view')<a href="{{ route('members.index') }}" class="text-xs text-bb-green-600 hover:underline">Alle leden</a>@endacl
+            @acl('members.view')<a href="{{ route('members.index', ['status' => 'alle']) }}" class="text-xs text-bb-green-600 hover:underline">Alle leden</a>@endacl
         </div>
         <ul class="divide-y divide-gray-100">
             @forelse ($expiringMemberships as $member)
