@@ -83,10 +83,10 @@
     <input type="text" name="search" value="{{ request('search') }}" placeholder="Zoek op naam, e-mail of bedrijf..."
            class="flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bb-green-600">
     <select name="status" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
-        <option value="">Alle statussen</option>
-        <option value="active"    @selected(request('status') === 'active')>Actief</option>
-        <option value="inactive"  @selected(request('status') === 'inactive')>Inactief</option>
-        <option value="suspended" @selected(request('status') === 'suspended')>Geschorst</option>
+        <option value="alle"      @selected($status === 'alle')>Alle statussen</option>
+        <option value="active"    @selected($status === 'active')>Actief</option>
+        <option value="inactive"  @selected($status === 'inactive')>Inactief</option>
+        <option value="suspended" @selected($status === 'suspended')>Geschorst</option>
     </select>
     <select name="membership_type_id" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
         <option value="">Alle lidmaatschappen</option>

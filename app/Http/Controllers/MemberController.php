@@ -17,6 +17,8 @@ class MemberController extends Controller
         $allowed = ['last_name', 'company_name', 'email', 'status', 'membership_start', 'membership_end', 'kledingmaat'];
         $sort    = in_array($request->sort, $allowed) ? $request->sort : 'last_name';
         $dir     = $request->dir === 'desc' ? 'desc' : 'asc';
+        // Standaard alleen actieve leden; "alle" toont alle statussen
+        $status  = $request->query('status', 'active');
 
         $members = Member::with('membershipType')
             ->when($request->search, fn ($q, $s) => $q->where(function ($q) use ($s) {
@@ -25,7 +27,7 @@ class MemberController extends Controller
                   ->orWhere('email', 'like', "%$s%")
                   ->orWhere('company_name', 'like', "%$s%");
             }))
-            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+            ->when(in_array($status, ['active', 'inactive', 'suspended'], true), fn ($q) => $q->where('status', $status))
             ->when($request->membership_type_id, fn ($q, $id) => $q->where('membership_type_id', $id))
             ->when($request->korting, fn ($q, $k) => match ($k) {
                 'actief' => $q->withActiveDiscount(),
@@ -39,7 +41,7 @@ class MemberController extends Controller
 
         $membershipTypes = MembershipType::where('is_active', true)->orderBy('name')->get();
 
-        return view('members.index', compact('members', 'membershipTypes', 'sort', 'dir'));
+        return view('members.index', compact('members', 'membershipTypes', 'sort', 'dir', 'status'));
     }
 
     public function create(): View
