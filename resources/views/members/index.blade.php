@@ -125,6 +125,7 @@
             <div>@include('members._lidmaatschap_cel')</div>
             <div class="flex items-center gap-1">Lid sinds @include('members._membership_start_input')</div>
             <div class="flex items-center gap-1">Kledingmaat @include('members._kledingmaat_select')</div>
+            <div class="flex items-start gap-1">Privé @include('members._prive_adres_cel')</div>
             @include('members._korting_badge')
         </div>
         <div class="mt-3 flex gap-3">
@@ -164,6 +165,7 @@
                         <a href="{{ $sortUrl('company_name') }}" class="hover:text-gray-900 inline-flex items-center gap-1 font-normal">Bedrijf {!! $sortIcon('company_name') !!}</a>
                     </th>
                     <th class="px-3 py-2 text-left font-semibold text-gray-600">Lidmaatschap</th>
+                    <th class="px-3 py-2 text-left font-semibold text-gray-600 hidden md:table-cell">Privéadres</th>
                     <th class="px-3 py-2 text-left font-semibold text-gray-600">
                         <a href="{{ $sortUrl('kledingmaat') }}" class="hover:text-gray-900 inline-flex items-center gap-1">Maat {!! $sortIcon('kledingmaat') !!}</a>
                     </th>
@@ -190,6 +192,7 @@
                         <div class="[&_select]:max-w-[13rem] [&_select]:truncate">@include('members._lidmaatschap_cel')</div>
                         @include('members._korting_badge')
                     </td>
+                    <td class="px-3 py-2 hidden md:table-cell min-w-[10rem]">@include('members._prive_adres_cel')</td>
                     <td class="px-3 py-2">@include('members._kledingmaat_select')</td>
                     <td class="px-3 py-2">
                         <span class="px-2 py-0.5 rounded-full text-xs font-medium
@@ -222,7 +225,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="px-4 py-8 text-center text-gray-400">Geen leden gevonden.</td>
+                    <td colspan="7" class="px-4 py-8 text-center text-gray-400">Geen leden gevonden.</td>
                 </tr>
                 @endforelse
             </tbody>

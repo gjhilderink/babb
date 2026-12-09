@@ -158,6 +158,19 @@ class MemberController extends Controller
         return back()->with('success', "Abonnement van {$member->full_name} gewijzigd naar {$name}.");
     }
 
+    public function updatePriveAdres(Request $request, Member $member): RedirectResponse
+    {
+        $data = $request->validate([
+            'prive_adres'    => 'nullable|string|max:255',
+            'prive_postcode' => 'nullable|string|max:20',
+            'prive_stad'     => 'nullable|string|max:255',
+        ]);
+
+        $member->update($data);
+
+        return back()->with('success', "Privéadres van {$member->full_name} bijgewerkt.");
+    }
+
     public function updateKledingmaat(Request $request, Member $member): RedirectResponse
     {
         $data = $request->validate([

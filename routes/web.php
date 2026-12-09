@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('acl:members.view,members.manage')->group(function () {
             Route::resource('members', MemberController::class);
             Route::patch('members/{member}/membership-type', [MemberController::class, 'updateMembershipType'])->name('members.membership-type');
+            Route::patch('members/{member}/prive-adres', [MemberController::class, 'updatePriveAdres'])->name('members.prive-adres');
             Route::patch('members/{member}/kledingmaat', [MemberController::class, 'updateKledingmaat'])->name('members.kledingmaat');
             Route::patch('members/{member}/membership-start', [MemberController::class, 'updateMembershipStart'])->name('members.membership-start');
             Route::get('members-export', [MemberController::class, 'export'])->name('members.export');
