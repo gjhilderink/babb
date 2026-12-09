@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Member;
 use App\Models\MembershipType;
+use App\Models\RoutelijstBezorger;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -249,6 +251,11 @@ class MemberController extends Controller
     public function routelijst(Request $request): View|StreamedResponse
     {
         $today = now()->toDateString();
+        $jaar  = now()->year;
+
+        $bezorgers     = RoutelijstBezorger::with('user')->where('jaar', $jaar)->get()->keyBy('member_id');
+        $bestuursleden = $this->bestuursleden();
+        $bezorger      = $request->query('bezorger');
 
         $members = Member::where('status', 'active')
             ->where(fn ($q) => $q->whereNull('membership_start')->orWhereDate('membership_start', '<=', $today))
@@ -260,13 +267,15 @@ class MemberController extends Controller
                 mb_strtolower($m->bezorgadres['adres'] ?? ''),
                 mb_strtolower($m->last_name),
             ])
+            ->when($bezorger === 'geen', fn ($c) => $c->filter(fn (Member $m) => ! $bezorgers->has($m->id)))
+            ->when(ctype_digit((string) $bezorger), fn ($c) => $c->filter(fn (Member $m) => $bezorgers->get($m->id)?->user_id === (int) $bezorger))
             ->values();
 
         if ($request->query('format') === 'csv') {
-            return response()->stream(function () use ($members) {
+            return response()->stream(function () use ($members, $bezorgers) {
                 $handle = fopen('php://output', 'w');
                 fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF)); // UTF-8 BOM for Excel
-                fputcsv($handle, ['Naam', 'Bedrijf', 'Adres', 'Postcode', 'Plaats', 'Soort adres', 'Telefoon', 'Kledingmaat', 'Vervanger'], ';');
+                fputcsv($handle, ['Naam', 'Bedrijf', 'Adres', 'Postcode', 'Plaats', 'Soort adres', 'Telefoon', 'Kledingmaat', 'Vervanger', 'Bezorger'], ';');
                 foreach ($members as $m) {
                     $a = $m->bezorgadres;
                     fputcsv($handle, [
@@ -279,6 +288,7 @@ class MemberController extends Controller
                         $m->phone,
                         $m->kledingmaat,
                         $m->vervanger_naam,
+                        $bezorgers->get($m->id)?->user?->name,
                     ], ';');
                 }
                 fclose($handle);
@@ -288,7 +298,36 @@ class MemberController extends Controller
             ]);
         }
 
-        return view('members.routelijst', compact('members'));
+        return view('members.routelijst', compact('members', 'bezorgers', 'bestuursleden', 'bezorger', 'jaar'));
+    }
+
+    /** Bestuurslid toewijzen (of weghalen) dat dit jaar het eindejaarsgeschenk bij het lid bezorgt. */
+    public function updateBezorger(Request $request, Member $member): RedirectResponse
+    {
+        $data = $request->validate([
+            'user_id' => ['nullable', \Illuminate\Validation\Rule::exists('users', 'id')->whereIn('role', ['admin', 'bestuur'])],
+        ]);
+
+        $jaar = now()->year;
+
+        if (empty($data['user_id'])) {
+            RoutelijstBezorger::where('member_id', $member->id)->where('jaar', $jaar)->delete();
+
+            return back()->with('success', "Bezorger bij {$member->full_name} weggehaald.");
+        }
+
+        $toewijzing = RoutelijstBezorger::updateOrCreate(
+            ['member_id' => $member->id, 'jaar' => $jaar],
+            ['user_id' => $data['user_id']],
+        );
+
+        return back()->with('success', "{$toewijzing->user->name} bezorgt bij {$member->full_name}.");
+    }
+
+    /** Gebruikers die als bezorger gekozen kunnen worden: bestuur en beheerders. */
+    private function bestuursleden()
+    {
+        return User::whereIn('role', ['admin', 'bestuur'])->orderBy('name')->get();
     }
 
     public function export(): StreamedResponse
