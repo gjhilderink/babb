@@ -24,6 +24,7 @@ class MemberController extends Controller
             ->when($request->search, fn ($q, $s) => $q->where(function ($q) use ($s) {
                 $q->where('first_name', 'like', "%$s%")
                   ->orWhere('last_name', 'like', "%$s%")
+                  ->orWhere('vervanger_naam', 'like', "%$s%")
                   ->orWhere('email', 'like', "%$s%")
                   ->orWhere('company_name', 'like', "%$s%");
             }))
@@ -59,6 +60,7 @@ class MemberController extends Controller
         $data = $request->validate([
             'first_name'         => 'required|string|max:255',
             'last_name'          => 'required|string|max:255',
+            'vervanger_naam'     => 'nullable|string|max:255',
             'email'              => 'required|email|unique:members,email',
             'factuur_email'      => 'nullable|email|max:255',
             'factuur_referentie' => 'nullable|string|max:255',
@@ -110,6 +112,7 @@ class MemberController extends Controller
         $data = $request->validate([
             'first_name'         => 'required|string|max:255',
             'last_name'          => 'required|string|max:255',
+            'vervanger_naam'     => 'nullable|string|max:255',
             'email'              => 'required|email|unique:members,email,'.$member->id,
             'factuur_email'      => 'nullable|email|max:255',
             'factuur_referentie' => 'nullable|string|max:255',
@@ -263,7 +266,7 @@ class MemberController extends Controller
             return response()->stream(function () use ($members) {
                 $handle = fopen('php://output', 'w');
                 fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF)); // UTF-8 BOM for Excel
-                fputcsv($handle, ['Naam', 'Bedrijf', 'Adres', 'Postcode', 'Plaats', 'Soort adres', 'Telefoon', 'Kledingmaat'], ';');
+                fputcsv($handle, ['Naam', 'Bedrijf', 'Adres', 'Postcode', 'Plaats', 'Soort adres', 'Telefoon', 'Kledingmaat', 'Vervanger'], ';');
                 foreach ($members as $m) {
                     $a = $m->bezorgadres;
                     fputcsv($handle, [
@@ -275,6 +278,7 @@ class MemberController extends Controller
                         $a['soort'] ?? 'Geen adres',
                         $m->phone,
                         $m->kledingmaat,
+                        $m->vervanger_naam,
                     ], ';');
                 }
                 fclose($handle);
@@ -297,7 +301,7 @@ class MemberController extends Controller
         $columns = [
             'first_name', 'last_name', 'email', 'phone', 'company_name',
             'address', 'postal_code', 'city', 'country',
-            'membership_type', 'membership_start', 'membership_end', 'status', 'notes', 'kledingmaat',
+            'membership_type', 'membership_start', 'membership_end', 'status', 'notes', 'kledingmaat', 'vervanger_naam',
         ];
 
         return response()->stream(function () use ($columns) {
@@ -323,6 +327,7 @@ class MemberController extends Controller
                         $m->status,
                         $m->notes,
                         $m->kledingmaat,
+                        $m->vervanger_naam,
                     ], ';');
                 }
             });
@@ -404,6 +409,11 @@ class MemberController extends Controller
             if (array_key_exists('kledingmaat', $data)) {
                 $maat = strtoupper(trim($data['kledingmaat']));
                 $values['kledingmaat'] = in_array($maat, Member::KLEDINGMATEN, true) ? $maat : null;
+            }
+
+            // Vervanger alleen bijwerken als de kolom in het bestand staat
+            if (array_key_exists('vervanger_naam', $data)) {
+                $values['vervanger_naam'] = trim($data['vervanger_naam']) ?: null;
             }
 
             Member::updateOrCreate(['email' => $email], $values);

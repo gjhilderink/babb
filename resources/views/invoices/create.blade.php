@@ -21,7 +21,7 @@
                             <option value="">&mdash; Selecteer lid &mdash;</option>
                             @foreach ($members as $m)
                                 <option value="{{ $m->id }}" @selected(old('member_id', $member?->id) == $m->id)>
-                                    {{ $m->full_name }}{{ $m->company_name ? ' &mdash; '.$m->company_name : '' }}
+                                    {{ $m->naam_met_vervanger }}{{ $m->company_name ? ' &mdash; '.$m->company_name : '' }}
                                 </option>
                             @endforeach
                         </select>

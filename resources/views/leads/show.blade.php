@@ -78,9 +78,9 @@
                     @if ($lead->referredByMember)
                         <dd class="font-medium">
                             @acl('members.view')<a href="{{ route('members.show', $lead->referredByMember) }}" class="text-bb-green-700 hover:underline">
-                                {{ $lead->referredByMember->full_name }}
+                                {{ $lead->referredByMember->naam_met_vervanger }}
                             </a>@else<span class="text-bb-green-700">
-                                {{ $lead->referredByMember->full_name }}
+                                {{ $lead->referredByMember->naam_met_vervanger }}
                             </span>@endacl
                             <span class="text-gray-400 text-xs ml-1">(lid)</span>
                         </dd>

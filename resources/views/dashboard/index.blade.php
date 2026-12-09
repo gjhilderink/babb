@@ -144,7 +144,7 @@
             <li class="px-5 py-3 flex justify-between items-center text-sm">
                 <div>
                     @acl('invoices.view')<a href="{{ route('invoices.show', $invoice) }}" class="font-medium text-bb-green-700 hover:underline">{{ $invoice->invoice_number }}</a>@else<span class="font-medium text-bb-green-700">{{ $invoice->invoice_number }}</span>@endacl
-                    <span class="text-gray-500 ml-2">{{ $invoice->member->full_name }}</span>
+                    <span class="text-gray-500 ml-2">{{ $invoice->member->naam_met_vervanger }}</span>
                 </div>
                 <div class="flex items-center gap-3">
                     <span class="font-semibold">&euro; {{ number_format($invoice->total, 2, ',', '.') }}</span>
@@ -209,7 +209,7 @@
             @forelse ($expiringMemberships as $member)
             <li class="px-5 py-3 flex justify-between items-center text-sm">
                 <div>
-                    @acl('members.view')<a href="{{ route('members.show', $member) }}" class="font-medium text-bb-green-700 hover:underline">{{ $member->full_name }}</a>@else<span class="font-medium text-bb-green-700">{{ $member->full_name }}</span>@endacl
+                    @acl('members.view')<a href="{{ route('members.show', $member) }}" class="font-medium text-bb-green-700 hover:underline">{{ $member->naam_met_vervanger }}</a>@else<span class="font-medium text-bb-green-700">{{ $member->naam_met_vervanger }}</span>@endacl
                     <span class="text-gray-400 ml-2 text-xs">{{ $member->membershipType?->name }}</span>
                 </div>
                 <span class="text-orange-600 font-medium">{{ $member->membership_end->format('d-m-Y') }}</span>

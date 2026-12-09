@@ -71,12 +71,12 @@
                     </td>
                     <td class="px-4 py-3 font-medium text-gray-900">
                         @acl('members.view')<a href="{{ route('members.show', $member) }}" class="hover:text-bb-green-700" target="_blank">
-                            {{ $member->full_name }}
+                            {{ $member->naam_met_vervanger }}
                         </a>@else<span class="">
-                            {{ $member->full_name }}
+                            {{ $member->naam_met_vervanger }}
                         </span>@endacl
                         @foreach ($member->extraLeden->where('status', 'active') as $extra)
-                        <div class="text-xs font-normal text-gray-500">+ extra lid {{ $extra->full_name }}</div>
+                        <div class="text-xs font-normal text-gray-500">+ extra lid {{ $extra->naam_met_vervanger }}</div>
                         @endforeach
                     </td>
                     <td class="px-4 py-3 text-gray-500">{{ $member->company_name ?? 'â€”' }}</td>

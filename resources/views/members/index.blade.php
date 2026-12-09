@@ -49,7 +49,7 @@
     <h2 class="font-semibold text-gray-800 mb-1">Leden importeren via CSV</h2>
     <p class="text-xs text-gray-500 mb-3">
         Upload een CSV-bestand met als kolomkoppen (puntkomma als scheidingsteken):
-        <code class="bg-gray-100 rounded px-1">first_name; last_name; email; phone; company_name; address; postal_code; city; country; membership_type; membership_start; membership_end; status; notes; kledingmaat</code><br>
+        <code class="bg-gray-100 rounded px-1">first_name; last_name; email; phone; company_name; address; postal_code; city; country; membership_type; membership_start; membership_end; status; notes; kledingmaat; vervanger_naam</code><br>
         Bestaande leden worden bijgewerkt op basis van e-mailadres. Datumformat: dd-mm-jjjj of jjjj-mm-dd.
     </p>
     <form method="POST" action="{{ route('members.import') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
@@ -80,7 +80,7 @@
 <form method="GET" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6 flex flex-wrap gap-3">
     <input type="hidden" name="sort" value="{{ $sort }}">
     <input type="hidden" name="dir"  value="{{ $dir }}">
-    <input type="text" name="search" value="{{ request('search') }}" placeholder="Zoek op naam, e-mail of bedrijf..."
+    <input type="text" name="search" value="{{ request('search') }}" placeholder="Zoek op naam, vervanger, e-mail of bedrijf..."
            class="flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bb-green-600">
     <select name="status" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
         <option value="alle"      @selected($status === 'alle')>Alle statussen</option>
@@ -109,9 +109,12 @@
     @forelse ($members as $member)
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
         <div class="flex justify-between items-start gap-2 mb-2">
-            <a href="{{ route('members.show', $member) }}" class="font-semibold text-bb-green-700 hover:underline leading-snug">
-                {{ $member->full_name }}
-            </a>
+            <div>
+                <a href="{{ route('members.show', $member) }}" class="font-semibold text-bb-green-700 hover:underline leading-snug">
+                    {{ $member->full_name }}
+                </a>
+                @if ($member->vervanger_naam)<div class="text-xs text-gray-500">Vervanger: {{ $member->vervanger_naam }}</div>@endif
+            </div>
             <span class="px-2 py-0.5 rounded-full text-xs font-medium shrink-0
                 {{ $member->status === 'active' ? 'bg-green-100 text-green-700' : '' }}
                 {{ $member->status === 'inactive' ? 'bg-gray-100 text-gray-600' : '' }}
@@ -183,6 +186,7 @@
                 <tr class="hover:bg-gray-50 align-top">
                     <td class="px-3 py-2 max-w-[18rem]">
                         <a href="{{ route('members.show', $member) }}" class="font-medium text-bb-green-700 hover:underline">{{ $member->full_name }}</a>
+                        @if ($member->vervanger_naam)<div class="text-xs text-gray-500">Vervanger: {{ $member->vervanger_naam }}</div>@endif
                         <div class="text-xs text-gray-500 truncate" title="{{ $member->company_name }}{{ $member->company_name ? ' · ' : '' }}{{ $member->email }}">
                             @if ($member->company_name){{ $member->company_name }}<span class="hidden lg:inline"> · </span>@endif
                             <span class="hidden lg:inline">{{ $member->email }}</span>

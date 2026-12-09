@@ -84,7 +84,7 @@ $verzendbaar = $invoices->getCollection()->filter->kanVerzonden()->pluck('id')->
                 {{ $statussen[$invoice->isOverdue() ? 'overdue' : $invoice->status] ?? $invoice->status }}
             </span>
         </div>
-        <div class="text-sm text-gray-700 font-medium">{{ $invoice->member->full_name }}</div>
+        <div class="text-sm text-gray-700 font-medium">{{ $invoice->member->naam_met_vervanger }}</div>
         @if ($naar = $invoice->sent_to ?: $invoice->ontvangerEmail())
         <div class="text-xs text-gray-500 break-all">&#9993; {{ $naar }}</div>
         @if ($invoice->sent_to && $invoice->ontvangerEmail() && $invoice->ontvangerEmail() !== $invoice->sent_to)
@@ -154,7 +154,7 @@ $verzendbaar = $invoices->getCollection()->filter->kanVerzonden()->pluck('id')->
                         <a href="{{ route('invoices.show', $invoice) }}" class="text-bb-green-700 hover:underline font-medium">{{ $invoice->invoice_number }}</a>
                     </td>
                     <td class="px-4 py-3 text-gray-800">
-                        {{ $invoice->member->full_name }}
+                        {{ $invoice->member->naam_met_vervanger }}
                         @if ($naar = $invoice->sent_to ?: $invoice->ontvangerEmail())
                         <div class="text-xs text-gray-500 break-all" title="{{ $invoice->sent_to ? 'Verzonden naar' : 'Wordt verzonden naar' }}">&#9993; {{ $naar }}</div>
                         @if ($invoice->sent_to && $invoice->ontvangerEmail() && $invoice->ontvangerEmail() !== $invoice->sent_to)

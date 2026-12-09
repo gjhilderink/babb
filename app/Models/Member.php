@@ -17,6 +17,7 @@ class Member extends Model
     protected $fillable = [
         'first_name',
         'last_name',
+        'vervanger_naam',
         'email',
         'factuur_email',
         'factuur_referentie',
@@ -81,6 +82,14 @@ class Member extends Model
     public function getFullNameAttribute(): string
     {
         return trim("{$this->first_name} {$this->last_name}");
+    }
+
+    /** Naam met eventuele vervanger, bijv. "Jan Jansen (vervanger: Piet Pietersen)". */
+    public function getNaamMetVervangerAttribute(): string
+    {
+        return $this->vervanger_naam
+            ? "{$this->full_name} (vervanger: {$this->vervanger_naam})"
+            : $this->full_name;
     }
 
     /**

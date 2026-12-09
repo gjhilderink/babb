@@ -46,7 +46,7 @@
         <div class="text-sm text-gray-500 space-y-0.5">
             @if ($lead->company_name)<div>{{ $lead->company_name }}</div>@endif
             @if ($lead->assignedTo)<div>Opvolging: {{ $lead->assignedTo->name }}</div>@endif
-            @if ($lead->referredByMember)<div>Via: {{ $lead->referredByMember->full_name }}</div>
+            @if ($lead->referredByMember)<div>Via: {{ $lead->referredByMember->naam_met_vervanger }}</div>
             @elseif ($lead->referred_by_name)<div>Via: {{ $lead->referred_by_name }}</div>@endif
         </div>
         <div class="mt-3 flex flex-wrap gap-3">
@@ -101,9 +101,9 @@
                     <td class="px-4 py-3 text-gray-600">
                         @if ($lead->referredByMember)
                             @acl('members.view')<a href="{{ route('members.show', $lead->referredByMember) }}" class="text-bb-green-600 hover:underline text-xs">
-                                {{ $lead->referredByMember->full_name }}
+                                {{ $lead->referredByMember->naam_met_vervanger }}
                             </a>@else<span class="text-bb-green-600 text-xs">
-                                {{ $lead->referredByMember->full_name }}
+                                {{ $lead->referredByMember->naam_met_vervanger }}
                             </span>@endacl
                         @elseif ($lead->referred_by_name)
                             {{ $lead->referred_by_name }}

@@ -6,6 +6,7 @@
     <div class="flex items-center gap-3">
         <a href="{{ route('members.index') }}" class="text-gray-400 hover:text-gray-700 text-sm">&larr; Leden</a>
         <h1 class="text-2xl font-bold text-gray-900">{{ $member->full_name }}</h1>
+        @if ($member->vervanger_naam)<span class="text-sm text-gray-500">Vervanger: {{ $member->vervanger_naam }}</span>@endif
         <span class="px-2 py-0.5 rounded-full text-xs font-medium
             {{ $member->status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600' }}">
             {{ ucfirst($member->status) }}
@@ -39,13 +40,16 @@
                 @if ($member->factuur_referentie)
                 <div><dt class="text-gray-500">Factuurreferentie</dt><dd class="font-medium">{{ $member->factuur_referentie }}</dd></div>
                 @endif
+                @if ($member->vervanger_naam)
+                <div><dt class="text-gray-500">Vervanger</dt><dd class="font-medium">{{ $member->vervanger_naam }}</dd></div>
+                @endif
                 <div><dt class="text-gray-500">Telefoon</dt><dd class="font-medium">{{ $member->phone ?: '—' }}</dd></div>
                 <div><dt class="text-gray-500">Kledingmaat</dt><dd class="font-medium">{{ $member->kledingmaat ?: '—' }}</dd></div>
                 <div><dt class="text-gray-500">Bedrijf</dt><dd class="font-medium">{{ $member->company_name ?: '—' }}</dd></div>
                 <div><dt class="text-gray-500">Stad</dt><dd class="font-medium">{{ $member->city ?: '—' }}</dd></div>
                 @if ($member->hoofdlid)
                 <div><dt class="text-gray-500">Lidmaatschap</dt><dd class="font-medium">
-                    Extra lid van <a href="{{ route('members.show', $member->hoofdlid) }}" class="text-bb-green-700 hover:underline">{{ $member->hoofdlid->full_name }}</a>
+                    Extra lid van <a href="{{ route('members.show', $member->hoofdlid) }}" class="text-bb-green-700 hover:underline">{{ $member->hoofdlid->naam_met_vervanger }}</a>
                     @if ($member->hoofdlid->membershipType)<span class="text-gray-500 font-normal">({{ $member->hoofdlid->membershipType->name }})</span>@endif
                 </dd></div>
                 @else
@@ -54,7 +58,7 @@
                 @if ($member->extraLeden->isNotEmpty())
                 <div><dt class="text-gray-500">Extra lid op abonnement</dt><dd class="font-medium">
                     @foreach ($member->extraLeden as $extra)
-                    <a href="{{ route('members.show', $extra) }}" class="text-bb-green-700 hover:underline">{{ $extra->full_name }}</a>@if (! $loop->last), @endif
+                    <a href="{{ route('members.show', $extra) }}" class="text-bb-green-700 hover:underline">{{ $extra->naam_met_vervanger }}</a>@if (! $loop->last), @endif
                     @endforeach
                 </dd></div>
                 @endif

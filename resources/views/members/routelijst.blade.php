@@ -68,6 +68,7 @@
                     <td class="px-3 py-2 text-gray-400">{{ $i + 1 }}</td>
                     <td class="px-3 py-2">
                         <a href="{{ route('members.show', $member) }}" class="font-medium text-bb-green-700 hover:underline print:text-gray-900">{{ $member->full_name }}</a>
+                        @if ($member->vervanger_naam)<div class="text-xs text-gray-500">Vervanger: {{ $member->vervanger_naam }}</div>@endif
                         @if ($member->company_name)
                         <div class="text-xs text-gray-500">{{ $member->company_name }}</div>
                         @endif

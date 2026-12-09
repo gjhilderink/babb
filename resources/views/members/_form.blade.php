@@ -9,6 +9,13 @@
         <input type="text" name="last_name" value="{{ old('last_name', $member->last_name ?? '') }}"
                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bb-green-600">
     </div>
+    <div class="md:col-span-2">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Vervanger</label>
+        <input type="text" name="vervanger_naam" value="{{ old('vervanger_naam', $member->vervanger_naam ?? '') }}"
+               placeholder="Naam van de vervanger, wordt overal bij het lid getoond"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bb-green-600">
+        @error('vervanger_naam')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+    </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">E-mailadres <span class="text-red-500">*</span></label>
         <input type="email" name="email" value="{{ old('email', $member->email ?? '') }}"
@@ -91,7 +98,7 @@
                     <option value="">— Eigen abonnement —</option>
                     @foreach ($hoofdleden as $hoofdlid)
                         <option value="{{ $hoofdlid->id }}" @selected((string) old('hoofdlid_id', $member->hoofdlid_id ?? '') === (string) $hoofdlid->id)>
-                            {{ $hoofdlid->full_name }}{{ $hoofdlid->company_name ? ' ('.$hoofdlid->company_name.')' : '' }}
+                            {{ $hoofdlid->naam_met_vervanger }}{{ $hoofdlid->company_name ? ' ('.$hoofdlid->company_name.')' : '' }}
                         </option>
                     @endforeach
                 </select>

@@ -57,7 +57,7 @@ $sources  = ['Doorverwijzing','Evenement','Website','LinkedIn','Anders'];
                     <option value="">— selecteer lid —</option>
                     @foreach ($members as $m)
                         <option value="{{ $m->id }}" @selected(old('referred_by_member_id', $lead->referred_by_member_id ?? null) == $m->id)>
-                            {{ $m->full_name }}@if($m->company_name) ({{ $m->company_name }})@endif
+                            {{ $m->naam_met_vervanger }}@if($m->company_name) ({{ $m->company_name }})@endif
                         </option>
                     @endforeach
                 </select>
