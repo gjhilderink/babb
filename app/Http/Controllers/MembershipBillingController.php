@@ -18,8 +18,9 @@ class MembershipBillingController extends Controller
     {
         $seizoen = Seizoen::huidig();
 
-        $members = Member::with('membershipType.prijzen')
+        $members = Member::with(['membershipType.prijzen', 'extraLeden'])
             ->where('status', 'active')
+            ->whereNull('hoofdlid_id')
             ->whereNotNull('membership_type_id')
             ->whereHas('membershipType', fn ($q) => $q->where('is_active', true))
             ->orderBy('last_name')
@@ -55,8 +56,9 @@ class MembershipBillingController extends Controller
             'due_date'     => 'required|date|after_or_equal:issue_date',
         ]);
 
-        $members = Member::with('membershipType.prijzen')
+        $members = Member::with(['membershipType.prijzen', 'extraLeden'])
             ->whereIn('id', $request->member_ids)
+            ->whereNull('hoofdlid_id')
             ->where('status', 'active')
             ->whereNotNull('membership_type_id')
             ->get();
@@ -69,6 +71,19 @@ class MembershipBillingController extends Controller
 
         foreach ($members as $member) {
             $type = $member->membershipType;
+
+            // Extra leden op het abonnement als regel (zonder bedrag) op de factuur
+            $extraRegels = $member->extraLeden
+                ->where('status', 'active')
+                ->map(fn (Member $extra) => [
+                    'product_id'  => null,
+                    'description' => "Extra lid: {$extra->full_name}",
+                    'quantity'    => 1,
+                    'unit_price'  => 0,
+                    'tax_rate'    => 21,
+                ])
+                ->values()
+                ->all();
 
             $this->invoiceService->create([
                 'apply_discount' => true,
@@ -84,6 +99,7 @@ class MembershipBillingController extends Controller
                         'unit_price'  => $type->prijsVoorJaar($seizoen),
                         'tax_rate'    => 21,
                     ],
+                    ...$extraRegels,
                 ],
             ]);
 

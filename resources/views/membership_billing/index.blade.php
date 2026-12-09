@@ -75,6 +75,9 @@
                         </a>@else<span class="">
                             {{ $member->full_name }}
                         </span>@endacl
+                        @foreach ($member->extraLeden->where('status', 'active') as $extra)
+                        <div class="text-xs font-normal text-gray-500">+ extra lid {{ $extra->full_name }}</div>
+                        @endforeach
                     </td>
                     <td class="px-4 py-3 text-gray-500">{{ $member->company_name ?? 'â€”' }}</td>
                     <td class="px-4 py-3 text-gray-700">{{ $member->membershipType->name }}</td>

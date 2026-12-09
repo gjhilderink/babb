@@ -122,7 +122,7 @@
         <div class="text-sm text-gray-500 space-y-0.5">
             @if ($member->company_name)<div>{{ $member->company_name }}</div>@endif
             <div>{{ $member->email }}</div>
-            <div>@include('members._membership_type_select')</div>
+            <div>@include('members._lidmaatschap_cel')</div>
             <div class="flex items-center gap-1">Lid sinds @include('members._membership_start_input')</div>
             <div class="flex items-center gap-1">Kledingmaat @include('members._kledingmaat_select')</div>
             @include('members._korting_badge')
@@ -187,7 +187,7 @@
                         </div>
                     </td>
                     <td class="px-3 py-2 text-gray-600 max-w-[14rem]">
-                        <div class="[&_select]:max-w-[13rem] [&_select]:truncate">@include('members._membership_type_select')</div>
+                        <div class="[&_select]:max-w-[13rem] [&_select]:truncate">@include('members._lidmaatschap_cel')</div>
                         @include('members._korting_badge')
                     </td>
                     <td class="px-3 py-2">@include('members._kledingmaat_select')</td>

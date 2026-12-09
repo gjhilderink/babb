@@ -43,7 +43,21 @@
                 <div><dt class="text-gray-500">Kledingmaat</dt><dd class="font-medium">{{ $member->kledingmaat ?: '—' }}</dd></div>
                 <div><dt class="text-gray-500">Bedrijf</dt><dd class="font-medium">{{ $member->company_name ?: '—' }}</dd></div>
                 <div><dt class="text-gray-500">Stad</dt><dd class="font-medium">{{ $member->city ?: '—' }}</dd></div>
+                @if ($member->hoofdlid)
+                <div><dt class="text-gray-500">Lidmaatschap</dt><dd class="font-medium">
+                    Extra lid van <a href="{{ route('members.show', $member->hoofdlid) }}" class="text-bb-green-700 hover:underline">{{ $member->hoofdlid->full_name }}</a>
+                    @if ($member->hoofdlid->membershipType)<span class="text-gray-500 font-normal">({{ $member->hoofdlid->membershipType->name }})</span>@endif
+                </dd></div>
+                @else
                 <div><dt class="text-gray-500">Lidmaatschap</dt><dd class="font-medium">{{ $member->membershipType?->name ?: '—' }}</dd></div>
+                @endif
+                @if ($member->extraLeden->isNotEmpty())
+                <div><dt class="text-gray-500">Extra lid op abonnement</dt><dd class="font-medium">
+                    @foreach ($member->extraLeden as $extra)
+                    <a href="{{ route('members.show', $extra) }}" class="text-bb-green-700 hover:underline">{{ $extra->full_name }}</a>@if (! $loop->last), @endif
+                    @endforeach
+                </dd></div>
+                @endif
                 <div><dt class="text-gray-500">Looptijd</dt><dd class="font-medium">
                     {{ $member->membership_start?->format('d-m-Y') ?: '—' }} t/m {{ $member->membership_end?->format('d-m-Y') ?: '—' }}
                 </dd></div>

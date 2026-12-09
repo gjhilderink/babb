@@ -83,16 +83,33 @@
         </div>
     </div>
 
-    <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Lidmaatschapstype</label>
-        <select name="membership_type_id" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
-            <option value="">— Geen —</option>
-            @foreach ($membershipTypes as $type)
-                <option value="{{ $type->id }}" @selected(old('membership_type_id', $member->membership_type_id ?? '') == $type->id)>
-                    {{ $type->name }} (€ {{ number_format($type->price_per_year, 2, ',', '.') }}/jaar)
-                </option>
-            @endforeach
-        </select>
+    <div class="md:col-span-2" x-data="{ hoofdlid: @js((string) old('hoofdlid_id', $member->hoofdlid_id ?? '')) }">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Extra lid op abonnement van</label>
+                <select name="hoofdlid_id" x-model="hoofdlid" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    <option value="">— Eigen abonnement —</option>
+                    @foreach ($hoofdleden as $hoofdlid)
+                        <option value="{{ $hoofdlid->id }}" @selected((string) old('hoofdlid_id', $member->hoofdlid_id ?? '') === (string) $hoofdlid->id)>
+                            {{ $hoofdlid->full_name }}{{ $hoofdlid->company_name ? ' ('.$hoofdlid->company_name.')' : '' }}
+                        </option>
+                    @endforeach
+                </select>
+                <p class="text-xs text-gray-500 mt-1">Het hoofdlid krijgt de factuur; dit lid staat daarop als extra lid.</p>
+                @error('hoofdlid_id')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+            </div>
+            <div x-show="! hoofdlid">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Lidmaatschapstype</label>
+                <select name="membership_type_id" :disabled="!! hoofdlid" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    <option value="">— Geen —</option>
+                    @foreach ($membershipTypes as $type)
+                        <option value="{{ $type->id }}" @selected(old('membership_type_id', $member->membership_type_id ?? '') == $type->id)>
+                            {{ $type->name }} (€ {{ number_format($type->price_per_year, 2, ',', '.') }}/jaar)
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Status <span class="text-red-500">*</span></label>

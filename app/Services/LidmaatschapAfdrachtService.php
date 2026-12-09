@@ -133,7 +133,7 @@ class LidmaatschapAfdrachtService
         $metAfdracht = $this->regelsVoorJaar($soort, $jaar)->pluck('member.id');
 
         return $this->ledenInSeizoen($jaar)
-            ->reject(fn (Member $m) => $metAfdracht->contains($m->id))
+            ->reject(fn (Member $m) => $metAfdracht->contains($m->id) || $m->hoofdlid_id)
             ->values();
     }
 

@@ -20,7 +20,7 @@ class MemberController extends Controller
         // Standaard alleen actieve leden; "alle" toont alle statussen
         $status  = $request->query('status', 'active');
 
-        $members = Member::with('membershipType')
+        $members = Member::with(['membershipType', 'hoofdlid', 'extraLeden'])
             ->when($request->search, fn ($q, $s) => $q->where(function ($q) use ($s) {
                 $q->where('first_name', 'like', "%$s%")
                   ->orWhere('last_name', 'like', "%$s%")
@@ -28,7 +28,9 @@ class MemberController extends Controller
                   ->orWhere('company_name', 'like', "%$s%");
             }))
             ->when(in_array($status, ['active', 'inactive', 'suspended'], true), fn ($q) => $q->where('status', $status))
-            ->when($request->membership_type_id, fn ($q, $id) => $q->where('membership_type_id', $id))
+            ->when($request->membership_type_id, fn ($q, $id) => $q->where(fn ($q) => $q
+                ->where('membership_type_id', $id)
+                ->orWhereHas('hoofdlid', fn ($h) => $h->where('membership_type_id', $id))))
             ->when($request->korting, fn ($q, $k) => match ($k) {
                 'actief' => $q->withActiveDiscount(),
                 'alle'   => $q->withDiscount(),
@@ -47,8 +49,9 @@ class MemberController extends Controller
     public function create(): View
     {
         $membershipTypes = MembershipType::where('is_active', true)->orderBy('name')->get();
+        $hoofdleden      = $this->mogelijkeHoofdleden();
 
-        return view('members.create', compact('membershipTypes'));
+        return view('members.create', compact('membershipTypes', 'hoofdleden'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -67,6 +70,7 @@ class MemberController extends Controller
             'city'               => 'nullable|string|max:255',
             'country'            => 'nullable|string|size:2',
             'membership_type_id' => 'nullable|exists:membership_types,id',
+            'hoofdlid_id'        => ['nullable', $this->hoofdlidRegel()],
             'membership_start'   => 'nullable|date',
             'membership_end'     => 'nullable|date|after_or_equal:membership_start',
             'status'             => 'required|in:active,inactive,suspended',
@@ -88,7 +92,7 @@ class MemberController extends Controller
 
     public function show(Member $member): View
     {
-        $member->load(['membershipType', 'invoices' => fn ($q) => $q->latest()->limit(10)]);
+        $member->load(['membershipType', 'hoofdlid.membershipType', 'extraLeden', 'invoices' => fn ($q) => $q->latest()->limit(10)]);
 
         return view('members.show', compact('member'));
     }
@@ -96,8 +100,9 @@ class MemberController extends Controller
     public function edit(Member $member): View
     {
         $membershipTypes = MembershipType::where('is_active', true)->orderBy('name')->get();
+        $hoofdleden      = $this->mogelijkeHoofdleden($member);
 
-        return view('members.edit', compact('member', 'membershipTypes'));
+        return view('members.edit', compact('member', 'membershipTypes', 'hoofdleden'));
     }
 
     public function update(Request $request, Member $member): RedirectResponse
@@ -116,6 +121,7 @@ class MemberController extends Controller
             'city'               => 'nullable|string|max:255',
             'country'            => 'nullable|string|size:2',
             'membership_type_id' => 'nullable|exists:membership_types,id',
+            'hoofdlid_id'        => ['nullable', $this->hoofdlidRegel()],
             'membership_start'   => 'nullable|date',
             'membership_end'     => 'nullable|date|after_or_equal:membership_start',
             'status'             => 'required|in:active,inactive,suspended',
@@ -129,6 +135,10 @@ class MemberController extends Controller
             'korting_vanaf'      => 'nullable|date',
             'korting_tot'        => 'nullable|date|after_or_equal:korting_vanaf',
         ]);
+
+        if (! empty($data['hoofdlid_id']) && $member->extraLeden()->exists()) {
+            return back()->withInput()->withErrors(['hoofdlid_id' => 'Dit lid heeft zelf extra leden en kan daarom geen extra lid van een ander worden.']);
+        }
 
         $member->update($data);
 
@@ -176,9 +186,44 @@ class MemberController extends Controller
 
     public function destroy(Member $member): RedirectResponse
     {
+        // Extra leden losmaken; zij houden geen abonnement over en worden niet meer gefactureerd
+        $member->extraLeden()->update(['hoofdlid_id' => null]);
         $member->delete();
 
         return redirect()->route('members.index')->with('success', 'Lid verwijderd.');
+    }
+
+    /** Leden die hoofdlid kunnen zijn: zelf geen extra lid en (nog) geen extra lid, behalve het huidige. */
+    private function mogelijkeHoofdleden(?Member $member = null)
+    {
+        return Member::whereNull('hoofdlid_id')
+            ->when($member, fn ($q) => $q->whereKeyNot($member->id))
+            ->where(fn ($q) => $q
+                ->whereDoesntHave('extraLeden')
+                ->when($member?->hoofdlid_id, fn ($q) => $q->orWhereKey($member->hoofdlid_id)))
+            ->orderBy('last_name')
+            ->orderBy('first_name')
+            ->get();
+    }
+
+    /** Validatie hoofdlid: bestaat, is zelf geen extra lid, is niet het lid zelf en heeft nog geen ander extra lid. */
+    private function hoofdlidRegel(): \Closure
+    {
+        $member = request()->route('member');
+
+        return function (string $attribute, $value, \Closure $fail) use ($member) {
+            $hoofdlid = Member::find($value);
+
+            if (! $hoofdlid) {
+                $fail('Het gekozen hoofdlid bestaat niet.');
+            } elseif ($member && $hoofdlid->id === $member->id) {
+                $fail('Een lid kan geen extra lid van zichzelf zijn.');
+            } elseif ($hoofdlid->hoofdlid_id) {
+                $fail("{$hoofdlid->full_name} is zelf een extra lid en kan geen hoofdlid zijn.");
+            } elseif ($hoofdlid->extraLeden()->when($member, fn ($q) => $q->whereKeyNot($member->id))->exists()) {
+                $fail("{$hoofdlid->full_name} heeft al een extra lid op het abonnement.");
+            }
+        };
     }
 
     /**

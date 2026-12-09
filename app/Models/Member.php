@@ -31,6 +31,7 @@ class Member extends Model
         'prive_postcode',
         'prive_stad',
         'membership_type_id',
+        'hoofdlid_id',
         'membership_start',
         'membership_end',
         'status',
@@ -53,6 +54,23 @@ class Member extends Model
     public function membershipType()
     {
         return $this->belongsTo(MembershipType::class);
+    }
+
+    /** Het lid op wiens abonnement dit lid als extra lid meeloopt (en dat de factuur krijgt). */
+    public function hoofdlid()
+    {
+        return $this->belongsTo(self::class, 'hoofdlid_id');
+    }
+
+    /** Extra leden op het abonnement van dit lid. */
+    public function extraLeden()
+    {
+        return $this->hasMany(self::class, 'hoofdlid_id');
+    }
+
+    public function isExtraLid(): bool
+    {
+        return $this->hoofdlid_id !== null;
     }
 
     public function invoices()
@@ -92,6 +110,11 @@ class Member extends Model
     {
         // Geen kortingstype = korting volledig wissen
         static::saving(function (self $member) {
+            // Een extra lid heeft geen eigen abonnement: dat loopt via het hoofdlid
+            if ($member->hoofdlid_id) {
+                $member->membership_type_id = null;
+            }
+
             if (empty($member->korting_type)) {
                 $member->korting_type   = null;
                 $member->korting_waarde = null;
