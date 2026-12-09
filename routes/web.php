@@ -42,6 +42,7 @@ Route::middleware('auth')->group(function () {
             Route::patch('members/{member}/membership-type', [MemberController::class, 'updateMembershipType'])->name('members.membership-type');
             Route::patch('members/{member}/membership-start', [MemberController::class, 'updateMembershipStart'])->name('members.membership-start');
             Route::get('members-export', [MemberController::class, 'export'])->name('members.export');
+            Route::get('members-routelijst', [MemberController::class, 'routelijst'])->name('members.routelijst');
             Route::post('members-import', [MemberController::class, 'import'])->name('members.import');
         });
 

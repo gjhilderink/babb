@@ -166,6 +166,53 @@ class MemberController extends Controller
         return redirect()->route('members.index')->with('success', 'Lid verwijderd.');
     }
 
+    /**
+     * Routelijst voor het rondbrengen van de eindejaarsgeschenken: alle leden die vandaag actief zijn,
+     * met hun privéadres of (als dat ontbreekt) hun zakelijke adres, gesorteerd op postcode.
+     */
+    public function routelijst(Request $request): View|StreamedResponse
+    {
+        $today = now()->toDateString();
+
+        $members = Member::where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('membership_start')->orWhereDate('membership_start', '<=', $today))
+            ->where(fn ($q) => $q->whereNull('membership_end')->orWhereDate('membership_end', '>=', $today))
+            ->get()
+            ->sortBy(fn (Member $m) => [
+                $m->bezorgadres ? 0 : 1,
+                strtoupper(str_replace(' ', '', $m->bezorgadres['postcode'] ?? '')),
+                mb_strtolower($m->bezorgadres['adres'] ?? ''),
+                mb_strtolower($m->last_name),
+            ])
+            ->values();
+
+        if ($request->query('format') === 'csv') {
+            return response()->stream(function () use ($members) {
+                $handle = fopen('php://output', 'w');
+                fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF)); // UTF-8 BOM for Excel
+                fputcsv($handle, ['Naam', 'Bedrijf', 'Adres', 'Postcode', 'Plaats', 'Soort adres', 'Telefoon'], ';');
+                foreach ($members as $m) {
+                    $a = $m->bezorgadres;
+                    fputcsv($handle, [
+                        $m->full_name,
+                        $m->company_name,
+                        $a['adres'] ?? '',
+                        $a['postcode'] ?? '',
+                        $a['plaats'] ?? '',
+                        $a['soort'] ?? 'Geen adres',
+                        $m->phone,
+                    ], ';');
+                }
+                fclose($handle);
+            }, 200, [
+                'Content-Type'        => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="routelijst-' . now()->format('Y-m-d') . '.csv"',
+            ]);
+        }
+
+        return view('members.routelijst', compact('members'));
+    }
+
     public function export(): StreamedResponse
     {
         $headers = [

@@ -62,6 +62,24 @@ class Member extends Model
         return trim("{$this->first_name} {$this->last_name}");
     }
 
+    /**
+     * Bezorgadres voor de routelijst: het privéadres als dat is ingevuld, anders het zakelijke adres.
+     *
+     * @return array{soort: string, adres: ?string, postcode: ?string, plaats: ?string}|null
+     */
+    public function getBezorgadresAttribute(): ?array
+    {
+        if ($this->prive_adres || $this->prive_postcode || $this->prive_stad) {
+            return ['soort' => 'Privé', 'adres' => $this->prive_adres, 'postcode' => $this->prive_postcode, 'plaats' => $this->prive_stad];
+        }
+
+        if ($this->address || $this->postal_code || $this->city) {
+            return ['soort' => 'Zakelijk', 'adres' => $this->address, 'postcode' => $this->postal_code, 'plaats' => $this->city];
+        }
+
+        return null;
+    }
+
     public function isActive(): bool
     {
         return $this->status === 'active';
