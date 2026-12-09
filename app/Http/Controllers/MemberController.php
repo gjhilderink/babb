@@ -203,7 +203,7 @@ class MemberController extends Controller
             return response()->stream(function () use ($members) {
                 $handle = fopen('php://output', 'w');
                 fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF)); // UTF-8 BOM for Excel
-                fputcsv($handle, ['Naam', 'Bedrijf', 'Adres', 'Postcode', 'Plaats', 'Soort adres', 'Telefoon'], ';');
+                fputcsv($handle, ['Naam', 'Bedrijf', 'Adres', 'Postcode', 'Plaats', 'Soort adres', 'Telefoon', 'Kledingmaat'], ';');
                 foreach ($members as $m) {
                     $a = $m->bezorgadres;
                     fputcsv($handle, [
@@ -214,6 +214,7 @@ class MemberController extends Controller
                         $a['plaats'] ?? '',
                         $a['soort'] ?? 'Geen adres',
                         $m->phone,
+                        $m->kledingmaat,
                     ], ';');
                 }
                 fclose($handle);

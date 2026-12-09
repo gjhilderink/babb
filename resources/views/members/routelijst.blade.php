@@ -57,6 +57,7 @@
                     <th class="px-3 py-2 text-left font-semibold text-gray-600">Plaats</th>
                     <th class="px-3 py-2 text-left font-semibold text-gray-600">Soort</th>
                     <th class="px-3 py-2 text-left font-semibold text-gray-600">Telefoon</th>
+                    <th class="px-3 py-2 text-left font-semibold text-gray-600">Maat</th>
                     <th class="px-3 py-2 text-center font-semibold text-gray-600 w-16">Bezorgd</th>
                 </tr>
             </thead>
@@ -82,11 +83,12 @@
                     <td colspan="4" class="px-3 py-2 text-yellow-800 italic">Geen adres bekend</td>
                     @endif
                     <td class="px-3 py-2 text-gray-600 whitespace-nowrap">{{ $member->phone }}</td>
+                    <td class="px-3 py-2 font-medium text-gray-800 whitespace-nowrap">{{ $member->kledingmaat ?: '—' }}</td>
                     <td class="px-3 py-2 text-center"><span class="inline-block w-4 h-4 border border-gray-400 rounded-sm"></span></td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="px-4 py-8 text-center text-gray-400">Geen actieve leden gevonden.</td>
+                    <td colspan="9" class="px-4 py-8 text-center text-gray-400">Geen actieve leden gevonden.</td>
                 </tr>
                 @endforelse
             </tbody>
