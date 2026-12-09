@@ -40,6 +40,7 @@
                 <div><dt class="text-gray-500">Factuurreferentie</dt><dd class="font-medium">{{ $member->factuur_referentie }}</dd></div>
                 @endif
                 <div><dt class="text-gray-500">Telefoon</dt><dd class="font-medium">{{ $member->phone ?: '—' }}</dd></div>
+                <div><dt class="text-gray-500">Kledingmaat</dt><dd class="font-medium">{{ $member->kledingmaat ?: '—' }}</dd></div>
                 <div><dt class="text-gray-500">Bedrijf</dt><dd class="font-medium">{{ $member->company_name ?: '—' }}</dd></div>
                 <div><dt class="text-gray-500">Stad</dt><dd class="font-medium">{{ $member->city ?: '—' }}</dd></div>
                 <div><dt class="text-gray-500">Lidmaatschap</dt><dd class="font-medium">{{ $member->membershipType?->name ?: '—' }}</dd></div>

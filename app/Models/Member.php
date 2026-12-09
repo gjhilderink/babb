@@ -12,6 +12,8 @@ class Member extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const KLEDINGMATEN = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'];
+
     protected $fillable = [
         'first_name',
         'last_name',
@@ -19,6 +21,7 @@ class Member extends Model
         'factuur_email',
         'factuur_referentie',
         'phone',
+        'kledingmaat',
         'company_name',
         'address',
         'postal_code',

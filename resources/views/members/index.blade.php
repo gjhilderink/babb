@@ -49,7 +49,7 @@
     <h2 class="font-semibold text-gray-800 mb-1">Leden importeren via CSV</h2>
     <p class="text-xs text-gray-500 mb-3">
         Upload een CSV-bestand met als kolomkoppen (puntkomma als scheidingsteken):
-        <code class="bg-gray-100 rounded px-1">first_name; last_name; email; phone; company_name; address; postal_code; city; country; membership_type; membership_start; membership_end; status; notes</code><br>
+        <code class="bg-gray-100 rounded px-1">first_name; last_name; email; phone; company_name; address; postal_code; city; country; membership_type; membership_start; membership_end; status; notes; kledingmaat</code><br>
         Bestaande leden worden bijgewerkt op basis van e-mailadres. Datumformat: dd-mm-jjjj of jjjj-mm-dd.
     </p>
     <form method="POST" action="{{ route('members.import') }}" enctype="multipart/form-data" class="flex flex-wrap items-center gap-3">
@@ -124,6 +124,7 @@
             <div>{{ $member->email }}</div>
             <div>@include('members._membership_type_select')</div>
             <div class="flex items-center gap-1">Lid sinds @include('members._membership_start_input')</div>
+            <div class="flex items-center gap-1">Kledingmaat @include('members._kledingmaat_select')</div>
             @include('members._korting_badge')
         </div>
         <div class="mt-3 flex gap-3">
@@ -164,6 +165,9 @@
                     </th>
                     <th class="px-3 py-2 text-left font-semibold text-gray-600">Lidmaatschap</th>
                     <th class="px-3 py-2 text-left font-semibold text-gray-600">
+                        <a href="{{ $sortUrl('kledingmaat') }}" class="hover:text-gray-900 inline-flex items-center gap-1">Maat {!! $sortIcon('kledingmaat') !!}</a>
+                    </th>
+                    <th class="px-3 py-2 text-left font-semibold text-gray-600">
                         <a href="{{ $sortUrl('status') }}" class="hover:text-gray-900 inline-flex items-center gap-1">Status {!! $sortIcon('status') !!}</a>
                     </th>
                     <th class="px-3 py-2 text-left font-semibold text-gray-600 hidden md:table-cell">
@@ -186,6 +190,7 @@
                         <div class="[&_select]:max-w-[13rem] [&_select]:truncate">@include('members._membership_type_select')</div>
                         @include('members._korting_badge')
                     </td>
+                    <td class="px-3 py-2">@include('members._kledingmaat_select')</td>
                     <td class="px-3 py-2">
                         <span class="px-2 py-0.5 rounded-full text-xs font-medium
                             {{ $member->status === 'active' ? 'bg-green-100 text-green-700' : '' }}
@@ -217,7 +222,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="px-4 py-8 text-center text-gray-400">Geen leden gevonden.</td>
+                    <td colspan="6" class="px-4 py-8 text-center text-gray-400">Geen leden gevonden.</td>
                 </tr>
                 @endforelse
             </tbody>

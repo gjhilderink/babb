@@ -31,6 +31,16 @@
         <input type="text" name="phone" value="{{ old('phone', $member->phone ?? '') }}"
                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bb-green-600">
     </div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Kledingmaat</label>
+        <select name="kledingmaat"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bb-green-600">
+            <option value="">— Onbekend —</option>
+            @foreach (\App\Models\Member::KLEDINGMATEN as $maat)
+                <option value="{{ $maat }}" @selected(old('kledingmaat', $member->kledingmaat ?? '') === $maat)>{{ $maat }}</option>
+            @endforeach
+        </select>
+    </div>
     <div class="md:col-span-2">
         <label class="block text-sm font-medium text-gray-700 mb-1">Bedrijfsnaam</label>
         <input type="text" name="company_name" value="{{ old('company_name', $member->company_name ?? '') }}"

@@ -14,7 +14,7 @@ class MemberController extends Controller
 {
     public function index(Request $request): View
     {
-        $allowed = ['last_name', 'company_name', 'email', 'status', 'membership_start', 'membership_end'];
+        $allowed = ['last_name', 'company_name', 'email', 'status', 'membership_start', 'membership_end', 'kledingmaat'];
         $sort    = in_array($request->sort, $allowed) ? $request->sort : 'last_name';
         $dir     = $request->dir === 'desc' ? 'desc' : 'asc';
 
@@ -58,6 +58,7 @@ class MemberController extends Controller
             'factuur_email'      => 'nullable|email|max:255',
             'factuur_referentie' => 'nullable|string|max:255',
             'phone'              => 'nullable|string|max:30',
+            'kledingmaat'        => 'nullable|in:'.implode(',', Member::KLEDINGMATEN),
             'company_name'       => 'nullable|string|max:255',
             'address'            => 'nullable|string|max:255',
             'postal_code'        => 'nullable|string|max:20',
@@ -106,6 +107,7 @@ class MemberController extends Controller
             'factuur_email'      => 'nullable|email|max:255',
             'factuur_referentie' => 'nullable|string|max:255',
             'phone'              => 'nullable|string|max:30',
+            'kledingmaat'        => 'nullable|in:'.implode(',', Member::KLEDINGMATEN),
             'company_name'       => 'nullable|string|max:255',
             'address'            => 'nullable|string|max:255',
             'postal_code'        => 'nullable|string|max:20',
@@ -142,6 +144,17 @@ class MemberController extends Controller
         $name = $member->load('membershipType')->membershipType?->name ?? 'geen';
 
         return back()->with('success', "Abonnement van {$member->full_name} gewijzigd naar {$name}.");
+    }
+
+    public function updateKledingmaat(Request $request, Member $member): RedirectResponse
+    {
+        $data = $request->validate([
+            'kledingmaat' => 'nullable|in:'.implode(',', Member::KLEDINGMATEN),
+        ]);
+
+        $member->update(['kledingmaat' => $data['kledingmaat'] ?? null]);
+
+        return back()->with('success', "Kledingmaat van {$member->full_name} gewijzigd naar ".($member->kledingmaat ?? 'leeg').'.');
     }
 
     public function updateMembershipStart(Request $request, Member $member): RedirectResponse
@@ -223,7 +236,7 @@ class MemberController extends Controller
         $columns = [
             'first_name', 'last_name', 'email', 'phone', 'company_name',
             'address', 'postal_code', 'city', 'country',
-            'membership_type', 'membership_start', 'membership_end', 'status', 'notes',
+            'membership_type', 'membership_start', 'membership_end', 'status', 'notes', 'kledingmaat',
         ];
 
         return response()->stream(function () use ($columns) {
@@ -248,6 +261,7 @@ class MemberController extends Controller
                         $m->membership_end?->format('d-m-Y'),
                         $m->status,
                         $m->notes,
+                        $m->kledingmaat,
                     ], ';');
                 }
             });
@@ -309,24 +323,29 @@ class MemberController extends Controller
                 ? trim($data['status'])
                 : 'active';
 
-            Member::updateOrCreate(
-                ['email' => $email],
-                [
-                    'first_name'         => trim($data['first_name']   ?? ''),
-                    'last_name'          => trim($data['last_name']    ?? ''),
-                    'phone'              => trim($data['phone']        ?? '') ?: null,
-                    'company_name'       => trim($data['company_name'] ?? '') ?: null,
-                    'address'            => trim($data['address']      ?? '') ?: null,
-                    'postal_code'        => trim($data['postal_code']  ?? '') ?: null,
-                    'city'               => trim($data['city']         ?? '') ?: null,
-                    'country'            => strtoupper(trim($data['country'] ?? '')) ?: null,
-                    'membership_type_id' => $typeId,
-                    'membership_start'   => $parseDate($data['membership_start'] ?? null),
-                    'membership_end'     => $parseDate($data['membership_end']   ?? null),
-                    'status'             => $status,
-                    'notes'              => trim($data['notes'] ?? '') ?: null,
-                ]
-            );
+            $values = [
+                'first_name'         => trim($data['first_name']   ?? ''),
+                'last_name'          => trim($data['last_name']    ?? ''),
+                'phone'              => trim($data['phone']        ?? '') ?: null,
+                'company_name'       => trim($data['company_name'] ?? '') ?: null,
+                'address'            => trim($data['address']      ?? '') ?: null,
+                'postal_code'        => trim($data['postal_code']  ?? '') ?: null,
+                'city'               => trim($data['city']         ?? '') ?: null,
+                'country'            => strtoupper(trim($data['country'] ?? '')) ?: null,
+                'membership_type_id' => $typeId,
+                'membership_start'   => $parseDate($data['membership_start'] ?? null),
+                'membership_end'     => $parseDate($data['membership_end']   ?? null),
+                'status'             => $status,
+                'notes'              => trim($data['notes'] ?? '') ?: null,
+            ];
+
+            // Kledingmaat alleen bijwerken als de kolom in het bestand staat
+            if (array_key_exists('kledingmaat', $data)) {
+                $maat = strtoupper(trim($data['kledingmaat']));
+                $values['kledingmaat'] = in_array($maat, Member::KLEDINGMATEN, true) ? $maat : null;
+            }
+
+            Member::updateOrCreate(['email' => $email], $values);
             $imported++;
         }
 
