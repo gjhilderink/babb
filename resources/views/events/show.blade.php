@@ -53,10 +53,17 @@
             <dl class="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm mb-4">
                 <div>
                     <dt class="text-gray-500 mb-1">Datum</dt>
+                    @if ($event->isMeerdaags())
+                    <dd class="font-medium">{{ $event->event_date->format('d-m-Y') }} – {{ $event->event_end->format('d-m-Y') }}</dd>
+                    <dd class="text-gray-500">{{ $event->event_date->format('H:i') }} – {{ $event->event_end->format('H:i') }}
+                        ({{ (int) $event->event_date->copy()->startOfDay()->diffInDays($event->event_end->copy()->startOfDay()) + 1 }} dagen)
+                    </dd>
+                    @else
                     <dd class="font-medium">{{ $event->event_date->format('d-m-Y') }}</dd>
                     <dd class="text-gray-500">{{ $event->event_date->format('H:i') }}
                         @if ($event->event_end) – {{ $event->event_end->format('H:i') }} @endif
                     </dd>
+                    @endif
                 </div>
                 @if ($event->location)
                 <div>
@@ -76,6 +83,79 @@
             @endif
             @if ($event->notes)
             <p class="text-xs text-gray-400 mt-3 pt-3 border-t border-gray-100 italic">{{ $event->notes }}</p>
+            @endif
+        </div>
+
+        {{-- Programma --}}
+        @php
+            $programmaPerDag = $event->programma->groupBy(fn ($p) => $p->datum->format('Y-m-d'));
+            $programmaKosten = $event->totalProgrammaKosten();
+        @endphp
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
+                <h2 class="font-semibold text-gray-800">Programma</h2>
+                @if ($programmaKosten > 0)
+                <span class="text-sm font-semibold text-gray-700">
+                    Kosten: &euro; {{ number_format($programmaKosten, 2, ',', '.') }}
+                </span>
+                @endif
+            </div>
+            @if ($programmaPerDag->isEmpty())
+                <p class="px-5 py-4 text-sm text-gray-400">
+                    Nog geen programma.
+                    @acl('events.manage')
+                    <a href="{{ route('events.edit', $event) }}" class="text-bb-green-600 hover:underline ml-1">Programma toevoegen</a>
+                    @endacl
+                </p>
+            @else
+                @foreach ($programmaPerDag as $dag => $items)
+                @php $dagKosten = (float) $items->sum('kosten'); @endphp
+                <div class="{{ ! $loop->first ? 'border-t border-gray-200' : '' }}">
+                    @if ($programmaPerDag->count() > 1 || $event->isMeerdaags())
+                    <div class="px-5 py-2 bg-gray-50 flex justify-between items-center text-sm">
+                        <span class="font-semibold text-bb-green-700">
+                            Dag {{ $loop->iteration }} · {{ ucfirst(\Illuminate\Support\Carbon::parse($dag)->translatedFormat('l j F Y')) }}
+                        </span>
+                        @if ($dagKosten > 0)
+                        <span class="text-gray-500">&euro; {{ number_format($dagKosten, 2, ',', '.') }}</span>
+                        @endif
+                    </div>
+                    @endif
+                    <ul class="divide-y divide-gray-100">
+                        @foreach ($items as $item)
+                        <li class="px-5 py-3 flex gap-4">
+                            <div class="w-24 shrink-0 text-sm font-medium text-gray-700 tabular-nums">
+                                @if ($item->startTijdKort())
+                                    {{ $item->startTijdKort() }}@if ($item->eindTijdKort()) – {{ $item->eindTijdKort() }}@endif
+                                @else
+                                    <span class="text-gray-300">—</span>
+                                @endif
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-sm text-gray-800 font-medium">{{ $item->onderdeel }}</div>
+                                @if ($item->locatie)
+                                    <div class="text-xs text-gray-500">{{ $item->locatie }}</div>
+                                @endif
+                                @if ($item->toelichting)
+                                    <div class="text-xs text-gray-500 mt-0.5">{{ $item->toelichting }}</div>
+                                @endif
+                            </div>
+                            @if ($item->kosten !== null)
+                            <div class="shrink-0 text-sm text-gray-700 tabular-nums">
+                                &euro; {{ number_format($item->kosten, 2, ',', '.') }}
+                            </div>
+                            @endif
+                        </li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endforeach
+                @if ($programmaKosten > 0)
+                <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-between text-sm rounded-b-xl">
+                    <span class="font-semibold text-gray-700">Totaal programma</span>
+                    <span class="font-bold tabular-nums">&euro; {{ number_format($programmaKosten, 2, ',', '.') }}</span>
+                </div>
+                @endif
             @endif
         </div>
 
@@ -255,6 +335,12 @@
                 <div class="flex justify-between">
                     <dt class="text-gray-500">Begroting</dt>
                     <dd class="font-medium">&euro; {{ number_format($budget, 2, ',', '.') }}</dd>
+                </div>
+                @endif
+                @if ($programmaKosten > 0)
+                <div class="flex justify-between">
+                    <dt class="text-gray-500">Kosten programma</dt>
+                    <dd class="font-medium">&euro; {{ number_format($programmaKosten, 2, ',', '.') }}</dd>
                 </div>
                 @endif
                 <div class="flex justify-between">

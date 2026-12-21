@@ -38,6 +38,25 @@ class Event extends Model
         return $this->hasMany(EventCost::class)->orderBy('id');
     }
 
+    public function programma()
+    {
+        return $this->hasMany(EventProgrammaItem::class)
+            ->orderBy('datum')
+            ->orderByRaw('start_tijd IS NULL')
+            ->orderBy('start_tijd')
+            ->orderBy('volgorde');
+    }
+
+    public function totalProgrammaKosten(): float
+    {
+        return (float) $this->programma->sum('kosten');
+    }
+
+    public function isMeerdaags(): bool
+    {
+        return $this->event_end && ! $this->event_end->isSameDay($this->event_date);
+    }
+
     public function totalCosts(): float
     {
         return (float) $this->costs->sum('amount');

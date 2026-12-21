@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\DeclaratieMail;
 use App\Models\Event;
 use App\Models\EventCost;
+use App\Models\EventProgrammaItem;
 use App\Models\EventTask;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -52,20 +53,21 @@ class EventController extends Controller
 
         $this->syncTasks($event, $request->input('tasks', []));
         $this->syncCosts($event, $request->input('costs', []));
+        $this->syncProgramma($event, $request->input('programma', []));
 
         return redirect()->route('events.show', $event)->with('success', 'Evenement aangemaakt.');
     }
 
     public function show(Event $event): View
     {
-        $event->load(['tasks', 'costs']);
+        $event->load(['tasks', 'costs', 'programma']);
 
         return view('events.show', compact('event'));
     }
 
     public function edit(Event $event): View
     {
-        $event->load(['tasks', 'costs']);
+        $event->load(['tasks', 'costs', 'programma']);
         $users = User::orderBy('name')->get();
 
         return view('events.edit', compact('event', 'users'));
@@ -81,7 +83,9 @@ class EventController extends Controller
         // Delete only costs whose receipt we are not keeping
         $event->costs()->delete();
         $this->syncTasks($event, $request->input('tasks', []));
+        $event->programma()->delete();
         $this->syncCosts($event, $request->input('costs', []));
+        $this->syncProgramma($event, $request->input('programma', []));
 
         return redirect()->route('events.show', $event)->with('success', 'Evenement bijgewerkt.');
     }
@@ -161,6 +165,21 @@ class EventController extends Controller
 
     private function validateEvent(Request $request): array
     {
+        $request->validate([
+            'programma'               => 'nullable|array',
+            'programma.*.datum'       => 'nullable|date',
+            'programma.*.start_tijd'  => 'nullable|date_format:H:i',
+            'programma.*.eind_tijd'   => 'nullable|date_format:H:i',
+            'programma.*.onderdeel'   => 'nullable|string|max:255',
+            'programma.*.locatie'     => 'nullable|string|max:255',
+            'programma.*.toelichting' => 'nullable|string',
+            'programma.*.kosten'      => 'nullable|numeric|min:0',
+        ], [
+            'programma.*.start_tijd.date_format' => 'Programma: begintijd moet als UU:MM worden ingevuld.',
+            'programma.*.eind_tijd.date_format'  => 'Programma: eindtijd moet als UU:MM worden ingevuld.',
+            'programma.*.kosten.numeric'         => 'Programma: kosten moeten een bedrag zijn.',
+        ]);
+
         return $request->validate([
             'title'         => 'required|string|max:255',
             'description'   => 'nullable|string',
@@ -186,6 +205,28 @@ class EventController extends Controller
                 'assigned_to' => $task['assigned_to'] ?? null,
                 'status'      => $task['status'] ?? 'open',
                 'due_date'    => $task['due_date'] ?: null,
+            ]);
+        }
+    }
+
+    private function syncProgramma(Event $event, array $items): void
+    {
+        $volgorde = 0;
+        foreach ($items as $item) {
+            if (empty(trim($item['onderdeel'] ?? ''))) {
+                continue;
+            }
+            EventProgrammaItem::create([
+                'event_id'    => $event->id,
+                // Zonder dag valt het onderdeel op de startdag van het evenement.
+                'datum'       => ($item['datum'] ?? '') ?: $event->event_date->toDateString(),
+                'start_tijd'  => ($item['start_tijd'] ?? '') ?: null,
+                'eind_tijd'   => ($item['eind_tijd'] ?? '') ?: null,
+                'onderdeel'   => $item['onderdeel'],
+                'locatie'     => ($item['locatie'] ?? '') ?: null,
+                'toelichting' => ($item['toelichting'] ?? '') ?: null,
+                'kosten'      => is_numeric($item['kosten'] ?? '') ? $item['kosten'] : null,
+                'volgorde'    => $volgorde++,
             ]);
         }
     }

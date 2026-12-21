@@ -66,6 +66,75 @@
     </div>
 </div>
 
+{{-- Programma --}}
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6" x-data="programmaForm()">
+    <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
+        <h2 class="font-semibold text-gray-800">Programma</h2>
+        <div class="flex gap-4">
+            <button type="button" @click="add()" class="text-sm text-bb-green-600 hover:text-bb-green-800 font-medium">+ Onderdeel toevoegen</button>
+            <button type="button" @click="addVolgendeDag()" class="text-sm text-bb-green-600 hover:text-bb-green-800 font-medium">+ Volgende dag</button>
+        </div>
+    </div>
+    <p class="text-xs text-gray-400 mb-4">Het tijdschema, ook over meerdere dagen. Bij het opslaan wordt het programma per dag op tijd gesorteerd.</p>
+
+    <div class="space-y-3">
+        <template x-for="(item, i) in items" :key="i">
+            <div class="border border-gray-200 rounded-lg p-3 bg-gray-50">
+                <div class="grid grid-cols-12 gap-2 items-start">
+                    <div class="col-span-12 md:col-span-2">
+                        <input type="date" :name="`programma[${i}][datum]`" x-model="item.datum" title="Dag"
+                               class="w-full border border-gray-300 rounded-lg px-2 py-2 text-sm">
+                    </div>
+                    <div class="col-span-6 md:col-span-1">
+                        <input type="time" :name="`programma[${i}][start_tijd]`" x-model="item.start_tijd" title="Begintijd"
+                               class="w-full border border-gray-300 rounded-lg px-2 py-2 text-sm">
+                    </div>
+                    <div class="col-span-6 md:col-span-1">
+                        <input type="time" :name="`programma[${i}][eind_tijd]`" x-model="item.eind_tijd" title="Eindtijd"
+                               class="w-full border border-gray-300 rounded-lg px-2 py-2 text-sm">
+                    </div>
+                    <div class="col-span-12 md:col-span-4">
+                        <input type="text" :name="`programma[${i}][onderdeel]`" x-model="item.onderdeel"
+                               placeholder="Onderdeel * (bijv. Ontvangst met koffie)"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div class="col-span-6 md:col-span-2">
+                        <input type="text" :name="`programma[${i}][locatie]`" x-model="item.locatie"
+                               placeholder="Locatie"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div class="col-span-5 md:col-span-1">
+                        <div class="relative">
+                            <span class="absolute left-2 top-2 text-gray-400 text-sm">&euro;</span>
+                            <input type="number" :name="`programma[${i}][kosten]`" x-model="item.kosten"
+                                   step="0.01" min="0" placeholder="0,00" title="Kosten"
+                                   class="w-full border border-gray-300 rounded-lg pl-6 pr-2 py-2 text-sm text-right">
+                        </div>
+                    </div>
+                    <div class="col-span-1 flex items-center justify-center pt-1">
+                        <button type="button" @click="remove(i)" class="text-red-400 hover:text-red-600 text-xl leading-none">&times;</button>
+                    </div>
+                    <div class="col-span-12">
+                        <input type="text" :name="`programma[${i}][toelichting]`" x-model="item.toelichting"
+                               placeholder="Toelichting (optioneel)"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template x-if="items.length === 0">
+            <p class="text-sm text-gray-400 py-2">Nog geen programma. Klik op "+ Onderdeel toevoegen".</p>
+        </template>
+
+        <template x-if="items.length > 0">
+            <div class="flex justify-end pt-2 border-t border-gray-100 text-sm font-semibold text-gray-700">
+                Kosten programma: &euro; <span x-text="totalFormatted()" class="ml-1"></span>
+            </div>
+        </template>
+    </div>
+</div>
+
 {{-- Taken --}}
 <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6" x-data="taskForm()">
     <div class="flex justify-between items-center mb-4">
@@ -203,9 +272,50 @@
             }
         }
     }
+
+    $initialProgramma = old('programma');
+    if ($initialProgramma === null) {
+        $initialProgramma = [];
+        if (isset($event)) {
+            foreach ($event->programma as $p) {
+                $initialProgramma[] = [
+                    'datum'       => $p->datum->format('Y-m-d'),
+                    'start_tijd'  => $p->startTijdKort() ?? '',
+                    'eind_tijd'   => $p->eindTijdKort() ?? '',
+                    'onderdeel'   => $p->onderdeel,
+                    'locatie'     => $p->locatie ?? '',
+                    'toelichting' => $p->toelichting ?? '',
+                    'kosten'      => $p->kosten ?? '',
+                ];
+            }
+        }
+    }
 @endphp
 
 <script>
+function programmaForm() {
+    const startDag = () => (document.querySelector('[name=event_date]')?.value || '').slice(0, 10);
+    const volgendeDag = (d) => {
+        if (!d) return startDag();
+        const dt = new Date(d + 'T12:00:00');
+        dt.setDate(dt.getDate() + 1);
+        return dt.toISOString().slice(0, 10);
+    };
+    const leeg = (datum) => ({ datum, start_tijd: '', eind_tijd: '', onderdeel: '', locatie: '', toelichting: '', kosten: '' });
+    return {
+        items: @json(array_values($initialProgramma)),
+        laatsteDag() {
+            return this.items.length ? this.items[this.items.length - 1].datum : '';
+        },
+        add()            { this.items.push(leeg(this.laatsteDag() || startDag())); },
+        addVolgendeDag() { this.items.push(leeg(volgendeDag(this.laatsteDag()))); },
+        remove(i)        { this.items.splice(i, 1); },
+        totalFormatted() {
+            const t = this.items.reduce((s, p) => s + (parseFloat(p.kosten) || 0), 0);
+            return t.toFixed(2).replace('.', ',');
+        },
+    };
+}
 function taskForm() {
     return {
         tasks: @json($initialTasks),

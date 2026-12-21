@@ -40,6 +40,7 @@ Business club administration portal built with Laravel 11.
 
 ### Evenementen
 - Event planning with date, location, status (concept / bevestigd)
+- Programme (time schedule) per event, also across multiple days, with costs per item
 - Task list per event with status (open / bezig / gereed) and priority
 - Budget tracking with cost lines and receipt uploads
 - Upcoming events shown on the dashboard
