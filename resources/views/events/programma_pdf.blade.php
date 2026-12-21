@@ -1,6 +1,7 @@
 {{--
     PDF: programma van een evenement, per dag. Met $metKosten ook de kosten
-    per onderdeel, per dag en in totaal. Daaronder de openstaande taken.
+    per onderdeel, per dag en in totaal. Daaronder de openstaande taken en,
+    in de versie met kosten, de begroting.
 --}}
 @php
     $euro = fn ($b) => '€ '.number_format((float) $b, 2, ',', '.');
@@ -40,6 +41,11 @@
         .taken th { background: #f9fafb; text-align: left; padding: 6px 8px; font-size: 10px; color: #6b7280; font-weight: 600; border-bottom: 1px solid #e5e7eb; }
         .vinkje { display: inline-block; width: 9px; height: 9px; border: 1px solid #6b7280; }
         .te-laat { color: #dc2626; font-weight: bold; }
+        .begroting { width: 60%; margin-top: 0; page-break-inside: avoid; }
+        .begroting td { padding: 6px 8px; }
+        .totaal-licht td { font-weight: bold; border-bottom: none; }
+        .plus { color: #15803d; }
+        .min { color: #dc2626; }
         .footer { margin-top: 24px; color: #9ca3af; font-size: 9px; }
     </style>
 </head>
@@ -152,6 +158,41 @@
             </tr>
             @endforeach
         </tbody>
+    </table>
+    @endif
+
+    {{-- Begroting (alleen in de versie met kosten) --}}
+    @if ($metKosten)
+    @php
+        $begroting   = $event->budget !== null ? (float) $event->budget : null;
+        $geraamd     = $event->totalProgrammaKosten();
+        $werkelijk   = $event->totalCosts();
+        $verschil    = fn ($b) => '<span class="'.($b < 0 ? 'min' : 'plus').'">'.($b < 0 ? '− ' : '').e($euro(abs($b))).'</span>';
+    @endphp
+    <h2 class="taken-kop">Begroting</h2>
+    <table class="begroting">
+        <tr>
+            <td>Begroting</td>
+            <td class="r">{{ $begroting !== null ? $euro($begroting) : 'Niet ingesteld' }}</td>
+        </tr>
+        <tr>
+            <td>Geraamde kosten programma</td>
+            <td class="r">{{ $euro($geraamd) }}</td>
+        </tr>
+        <tr>
+            <td>Werkelijke kosten <span class="klein">(vastgelegde kostenposten)</span></td>
+            <td class="r">{{ $euro($werkelijk) }}</td>
+        </tr>
+        @if ($begroting !== null)
+        <tr class="totaal">
+            <td>Ruimte na programma <span class="klein" style="font-weight:normal">(begroting − programma)</span></td>
+            <td class="r">{!! $verschil($begroting - $geraamd) !!}</td>
+        </tr>
+        <tr class="totaal-licht">
+            <td>Resterend na werkelijke kosten <span class="klein">(begroting − werkelijk)</span></td>
+            <td class="r">{!! $verschil($begroting - $werkelijk) !!}</td>
+        </tr>
+        @endif
     </table>
     @endif
 

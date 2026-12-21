@@ -147,7 +147,7 @@ class EventController extends Controller
     /** Programma als PDF, inline geopend zodat het direct af te drukken is. Met ?kosten=1 inclusief kosten. */
     public function programmaPdf(Request $request, Event $event): Response
     {
-        $event->load(['programma', 'tasks']);
+        $event->load(['programma', 'tasks', 'costs']);
         $metKosten = $request->boolean('kosten');
 
         $pdf = Pdf::loadView('events.programma_pdf', [

@@ -115,7 +115,7 @@
                     </a>
                     <a href="{{ route('events.programma-pdf', [$event, 'kosten' => 1]) }}" target="_blank"
                        class="text-xs border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium px-3 py-1.5 rounded-lg"
-                       title="Programma en openstaande taken, inclusief kosten per onderdeel">
+                       title="Programma en openstaande taken, inclusief kosten per onderdeel en de begroting">
                         &#128438; PDF met kosten
                     </a>
                     @endif
