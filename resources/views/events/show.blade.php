@@ -92,13 +92,27 @@
             $programmaKosten = $event->totalProgrammaKosten();
         @endphp
         <div class="bg-white rounded-xl shadow-sm border border-gray-200">
-            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
+            <div class="px-5 py-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
                 <h2 class="font-semibold text-gray-800">Programma</h2>
-                @if ($programmaKosten > 0)
-                <span class="text-sm font-semibold text-gray-700">
-                    Kosten: &euro; {{ number_format($programmaKosten, 2, ',', '.') }}
-                </span>
-                @endif
+                <div class="flex flex-wrap items-center gap-3">
+                    @if ($programmaKosten > 0)
+                    <span class="text-sm font-semibold text-gray-700">
+                        Kosten: &euro; {{ number_format($programmaKosten, 2, ',', '.') }}
+                    </span>
+                    @endif
+                    @if ($programmaPerDag->isNotEmpty())
+                    <a href="{{ route('events.programma-pdf', $event) }}" target="_blank"
+                       class="text-xs border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium px-3 py-1.5 rounded-lg"
+                       title="Programma zonder kosten, bijv. voor deelnemers">
+                        &#128438; PDF
+                    </a>
+                    <a href="{{ route('events.programma-pdf', [$event, 'kosten' => 1]) }}" target="_blank"
+                       class="text-xs border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium px-3 py-1.5 rounded-lg"
+                       title="Programma inclusief kosten per onderdeel">
+                        &#128438; PDF met kosten
+                    </a>
+                    @endif
+                </div>
             </div>
             @if ($programmaPerDag->isEmpty())
                 <p class="px-5 py-4 text-sm text-gray-400">

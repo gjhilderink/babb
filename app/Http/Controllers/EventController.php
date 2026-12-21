@@ -8,9 +8,12 @@ use App\Models\EventCost;
 use App\Models\EventProgrammaItem;
 use App\Models\EventTask;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class EventController extends Controller
@@ -136,6 +139,21 @@ class EventController extends Controller
         Mail::to('visionair.babb@mailtobasecone.com')->send(new DeclaratieMail($event));
 
         return back()->with('success', 'Declaratie verstuurd naar visionair.babb@mailtobasecone.com');
+    }
+
+    /** Programma als PDF, inline geopend zodat het direct af te drukken is. Met ?kosten=1 inclusief kosten. */
+    public function programmaPdf(Request $request, Event $event): Response
+    {
+        $event->load('programma');
+        $metKosten = $request->boolean('kosten');
+
+        $pdf = Pdf::loadView('events.programma_pdf', [
+            'event'           => $event,
+            'programmaPerDag' => $event->programma->groupBy(fn ($p) => $p->datum->format('Y-m-d')),
+            'metKosten'       => $metKosten,
+        ])->setPaper('a4');
+
+        return $pdf->stream('programma-'.Str::slug($event->title).'.pdf');
     }
 
     public function destroy(Event $event): RedirectResponse
