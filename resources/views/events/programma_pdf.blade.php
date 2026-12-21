@@ -19,7 +19,9 @@
         .sub { color: #6b7280; font-size: 11px; margin-bottom: 2px; }
         .beschrijving { margin: 10px 0 0; color: #374151; }
         table { width: 100%; border-collapse: collapse; margin-top: 18px; }
-        .dag td { background: #f3f4f6; color: #4d8a18; font-weight: bold; font-size: 12px; padding: 7px 8px; border-bottom: 2px solid #5ea31f; }
+        .dag td { background: #f0fdf4; color: #3d6e13; font-weight: bold; font-size: 14px; padding: 9px 8px; border-bottom: 2px solid #5ea31f; }
+        .dagnr { background: #5ea31f; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 3px; margin-right: 6px; }
+        tr.dag { page-break-after: avoid; }
         .dag .r { color: #6b7280; font-weight: normal; }
         td { padding: 7px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
         tr { page-break-inside: avoid; }
@@ -55,16 +57,18 @@
     @else
     <table>
         @foreach ($programmaPerDag as $dag => $items)
-            @if ($meerdereDagen)
+            @if (! $loop->first)
+            <tr><td colspan="{{ $kolommen }}" style="border:none; padding:0; height:14px"></td></tr>
+            @endif
             <tr class="dag">
                 <td colspan="{{ $metKosten ? $kolommen - 1 : $kolommen }}">
-                    Dag {{ $loop->iteration }} – {{ ucfirst(\Illuminate\Support\Carbon::parse($dag)->translatedFormat('l j F Y')) }}
+                    @if ($meerdereDagen)<span class="dagnr">Dag {{ $loop->iteration }}</span>@endif
+                    {{ ucfirst(\Illuminate\Support\Carbon::parse($dag)->translatedFormat('l j F Y')) }}
                 </td>
                 @if ($metKosten)
                 <td class="r">{{ $items->sum('kosten') > 0 ? $euro($items->sum('kosten')) : '' }}</td>
                 @endif
             </tr>
-            @endif
             @foreach ($items as $item)
             <tr>
                 <td class="tijd">

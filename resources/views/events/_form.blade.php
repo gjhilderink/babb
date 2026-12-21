@@ -79,6 +79,16 @@
 
     <div class="space-y-3" @dragend="dragEnd()">
         <template x-for="(item, i) in items" :key="item._id">
+          <div>
+            {{-- Dagkop boven het eerste onderdeel van elke dag --}}
+            <div x-show="nieuweDag(i)"
+                 class="flex items-center gap-2 px-3 py-2 mb-3 bg-green-50 border-b-2 border-bb-green-600 rounded-t-lg"
+                 :class="i > 0 ? 'mt-6' : ''">
+                <span x-show="aantalDagen() > 1"
+                      class="bg-bb-green-600 text-white text-xs font-semibold px-2 py-0.5 rounded"
+                      x-text="'Dag ' + dagNummer(item.datum)"></span>
+                <span class="text-base font-bold text-bb-green-800" x-text="dagLabel(item.datum)"></span>
+            </div>
             <div class="relative border rounded-lg p-3 pl-9 bg-gray-50 transition-opacity"
                  :class="{
                      'opacity-40': dragFrom === i,
@@ -146,6 +156,7 @@
                     </div>
                 </div>
             </div>
+          </div>
         </template>
 
         <template x-if="items.length === 0">
@@ -335,6 +346,20 @@ function programmaForm() {
         dragFrom: null,
         overIndex: null,
         overAfter: false,
+        nieuweDag(i) {
+            return i === 0 || this.items[i - 1].datum !== this.items[i].datum;
+        },
+        /** Unieke dagen in datumvolgorde, voor "Dag 1", "Dag 2", … */
+        dagen() {
+            return [...new Set(this.items.map(p => p.datum).filter(Boolean))].sort();
+        },
+        aantalDagen()  { return this.dagen().length; },
+        dagNummer(d)   { return this.dagen().indexOf(d) + 1; },
+        dagLabel(d) {
+            if (!d) return 'Geen dag gekozen';
+            const s = new Date(d + 'T12:00:00').toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        },
         laatsteDag() {
             return this.items.length ? this.items[this.items.length - 1].datum : '';
         },

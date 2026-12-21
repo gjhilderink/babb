@@ -125,16 +125,19 @@
                 @foreach ($programmaPerDag as $dag => $items)
                 @php $dagKosten = (float) $items->sum('kosten'); @endphp
                 <div class="{{ ! $loop->first ? 'border-t border-gray-200' : '' }}">
-                    @if ($programmaPerDag->count() > 1 || $event->isMeerdaags())
-                    <div class="px-5 py-2 bg-gray-50 flex justify-between items-center text-sm">
-                        <span class="font-semibold text-bb-green-700">
-                            Dag {{ $loop->iteration }} · {{ ucfirst(\Illuminate\Support\Carbon::parse($dag)->translatedFormat('l j F Y')) }}
-                        </span>
+                    <div class="px-5 py-3 bg-green-50 border-b-2 border-bb-green-600 flex justify-between items-center gap-3">
+                        <div class="flex items-center gap-2">
+                            @if ($programmaPerDag->count() > 1 || $event->isMeerdaags())
+                            <span class="bg-bb-green-600 text-white text-xs font-semibold px-2 py-0.5 rounded">Dag {{ $loop->iteration }}</span>
+                            @endif
+                            <span class="text-base font-bold text-bb-green-800">
+                                {{ ucfirst(\Illuminate\Support\Carbon::parse($dag)->translatedFormat('l j F Y')) }}
+                            </span>
+                        </div>
                         @if ($dagKosten > 0)
-                        <span class="text-gray-500">&euro; {{ number_format($dagKosten, 2, ',', '.') }}</span>
+                        <span class="text-sm text-gray-600">&euro; {{ number_format($dagKosten, 2, ',', '.') }}</span>
                         @endif
                     </div>
-                    @endif
                     <ul class="divide-y divide-gray-100">
                         @foreach ($items as $item)
                         <li class="px-5 py-3 flex gap-4">
