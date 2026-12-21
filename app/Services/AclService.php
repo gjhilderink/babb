@@ -30,6 +30,10 @@ class AclService
                 'events.view'   => 'Evenementen inzien',
                 'events.manage' => 'Evenementen aanmaken / bewerken / verwijderen',
             ],
+            'Kleding' => [
+                'kleding.view'   => 'Kledingvoorraad inzien',
+                'kleding.manage' => 'Kledingartikelen en voorraad beheren',
+            ],
             'Taken' => [
                 'tasks.view'   => 'Taken inzien',
                 'tasks.manage' => 'Taken aanmaken / bewerken / status wijzigen',

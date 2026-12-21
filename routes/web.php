@@ -12,6 +12,7 @@ use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\KledingController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LidmaatschapAfdrachtController;
 use App\Http\Controllers\MemberController;
@@ -60,6 +61,13 @@ Route::middleware('auth')->group(function () {
             Route::post('events/{event}/mail-declaratie', [EventController::class, 'mailDeclaratie'])->name('events.mail-declaratie');
             Route::get('events/{event}/programma-pdf', [EventController::class, 'programmaPdf'])->name('events.programma-pdf');
             Route::patch('events/{event}/programma-volgorde', [EventController::class, 'updateProgrammaVolgorde'])->name('events.programma-volgorde');
+        });
+
+        Route::middleware('acl:kleding.view,kleding.manage')->group(function () {
+            Route::put('kleding-voorraad', [KledingController::class, 'updateVoorraad'])->name('kleding.voorraad');
+            Route::resource('kleding', KledingController::class)
+                ->except('show')
+                ->parameters(['kleding' => 'artikel']);
         });
 
         Route::resource('meetings', MeetingController::class);

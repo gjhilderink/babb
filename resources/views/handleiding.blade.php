@@ -86,6 +86,25 @@
         </ul>
     </div>
 
+    {{-- Kleding --}}
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-bb-green-600 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+            </div>
+            <h2 class="text-lg font-semibold text-gray-800">Kleding</h2>
+        </div>
+        <p class="text-sm text-gray-600 mb-2">Houd de voorraad clubkleding per maat bij.</p>
+        <ul class="text-sm text-gray-600 space-y-1 list-disc list-inside ml-1">
+            <li>Maak artikelen aan, bijvoorbeeld "Jas met logo" en "Jas zonder logo".</li>
+            <li>Vul per maat (XS t/m 4XL) de voorraad in, direct in het overzicht of via Bewerken.</li>
+            <li>Onder de tabel zie je het totaal per maat en hoeveel actieve leden die maat hebben.</li>
+            <li>Zet een artikel op inactief om het te verbergen zonder de voorraad kwijt te raken.</li>
+        </ul>
+    </div>
+
     {{-- Facturen --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <div class="flex items-center gap-3 mb-3">

@@ -125,6 +125,12 @@
                     Evenementen
                 </a>
                 @endif
+                @if(\App\Services\AclService::allowed('kleding.view'))
+                <a href="{{ route('kleding.index') }}"
+                   class="px-3 py-2 rounded text-sm font-medium transition-colors {{ request()->routeIs('kleding*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
+                    Kleding
+                </a>
+                @endif
                 @if(\App\Services\AclService::allowed('meetings.view'))
                 <a href="{{ route('meetings.index') }}"
                    class="px-3 py-2 rounded text-sm font-medium transition-colors {{ request()->routeIs('meetings*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
@@ -303,6 +309,12 @@
             <a href="{{ route('events.index') }}" @click="open=false"
                class="block px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('events*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
                 Evenementen
+            </a>
+            @endif
+            @if(\App\Services\AclService::allowed('kleding.view'))
+            <a href="{{ route('kleding.index') }}" @click="open=false"
+               class="block px-3 py-2 rounded text-sm font-medium {{ request()->routeIs('kleding*') ? 'bg-bb-green-700 text-white' : 'text-gray-300 hover:text-white hover:bg-gray-700' }}">
+                Kleding
             </a>
             @endif
             @if(\App\Services\AclService::allowed('meetings.view'))

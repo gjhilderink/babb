@@ -45,6 +45,10 @@ Business club administration portal built with Laravel 11.
 - Budget tracking with cost lines and receipt uploads
 - Upcoming events shown on the dashboard
 
+### Kleding
+- Clothing stock per article (e.g. "Jas met logo") and size (XS to 4XL)
+- Stock editable directly in the overview grid, with totals per size and number of active members per size
+
 ### Financieel
 - **Facturen** — create invoices with line items, VAT rates, and due dates; statuses: concept → verzonden → betaald (+ verlopen); PDF export via DomPDF; membership billing batch
 - **Contributies** — generate membership invoices for all active members in one action
