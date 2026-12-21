@@ -216,6 +216,7 @@ class EventController extends Controller
             'programma.*.locatie'     => 'nullable|string|max:255',
             'programma.*.toelichting' => 'nullable|string',
             'programma.*.kosten'      => 'nullable|numeric|min:0',
+            'programma.*.kosten_type' => 'nullable|in:eenmalig,per_deelnemer',
         ], [
             'programma.*.start_tijd.date_format' => 'Programma: begintijd moet als UU:MM worden ingevuld.',
             'programma.*.eind_tijd.date_format'  => 'Programma: eindtijd moet als UU:MM worden ingevuld.',
@@ -230,6 +231,7 @@ class EventController extends Controller
             'location'      => 'nullable|string|max:255',
             'status'        => 'required|in:concept,bevestigd,afgerond,geannuleerd',
             'max_attendees' => 'nullable|integer|min:1',
+            'aantal_deelnemers' => 'nullable|integer|min:0',
             'budget'        => 'nullable|numeric|min:0',
             'notes'         => 'nullable|string',
         ]);
@@ -268,6 +270,7 @@ class EventController extends Controller
                 'locatie'     => ($item['locatie'] ?? '') ?: null,
                 'toelichting' => ($item['toelichting'] ?? '') ?: null,
                 'kosten'      => is_numeric($item['kosten'] ?? '') ? $item['kosten'] : null,
+                'kosten_type' => ($item['kosten_type'] ?? '') === 'per_deelnemer' ? 'per_deelnemer' : 'eenmalig',
                 'volgorde'    => $volgorde++,
             ]);
         }

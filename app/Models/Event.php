@@ -18,6 +18,7 @@ class Event extends Model
         'location',
         'status',
         'max_attendees',
+        'aantal_deelnemers',
         'budget',
         'notes',
     ];
@@ -47,9 +48,23 @@ class Event extends Model
             ->orderBy('id');
     }
 
+    /** Aantal deelnemers voor kosten per deelnemer: verwacht aantal, anders het maximum. */
+    public function deelnemersVoorKosten(): int
+    {
+        return (int) ($this->aantal_deelnemers ?? $this->max_attendees ?? 0);
+    }
+
     public function totalProgrammaKosten(): float
     {
-        return (float) $this->programma->sum('kosten');
+        return $this->programmaKosten($this->programma);
+    }
+
+    /** Som van de regeltotalen van de gegeven programma-onderdelen (bijv. één dag). */
+    public function programmaKosten($items): float
+    {
+        $deelnemers = $this->deelnemersVoorKosten();
+
+        return (float) collect($items)->sum(fn ($p) => $p->regelTotaal($deelnemers) ?? 0);
     }
 
     public function isMeerdaags(): bool

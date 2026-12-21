@@ -77,6 +77,12 @@
                     <dd class="font-medium">{{ $event->max_attendees }}</dd>
                 </div>
                 @endif
+                @if ($event->aantal_deelnemers !== null)
+                <div>
+                    <dt class="text-gray-500 mb-1">Verwacht aantal deelnemers</dt>
+                    <dd class="font-medium">{{ $event->aantal_deelnemers }}</dd>
+                </div>
+                @endif
             </dl>
             @if ($event->description)
             <p class="text-sm text-gray-700 mt-2 pt-4 border-t border-gray-100">{{ $event->description }}</p>
@@ -90,6 +96,7 @@
         @php
             $programmaPerDag = $event->programma->groupBy(fn ($p) => $p->datum->format('Y-m-d'));
             $programmaKosten = $event->totalProgrammaKosten();
+            $deelnemers = $event->deelnemersVoorKosten();
         @endphp
         <div class="bg-white rounded-xl shadow-sm border border-gray-200">
             <div class="px-5 py-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
@@ -131,7 +138,7 @@
                 </p>
                 @endif
                 @foreach ($programmaPerDag as $dag => $items)
-                @php $dagKosten = (float) $items->sum('kosten'); @endphp
+                @php $dagKosten = $event->programmaKosten($items); @endphp
                 <div class="{{ ! $loop->first ? 'border-t border-gray-200' : '' }}" data-dag>
                     <div class="px-5 py-3 bg-green-50 border-b-2 border-bb-green-600 flex justify-between items-center gap-3">
                         <div class="flex items-center gap-2">
@@ -173,8 +180,15 @@
                                 @endif
                             </div>
                             @if ($item->kosten !== null)
-                            <div class="shrink-0 text-sm text-gray-700 tabular-nums">
-                                &euro; {{ number_format($item->kosten, 2, ',', '.') }}
+                            <div class="shrink-0 text-right text-sm text-gray-700 tabular-nums">
+                                <div class="font-medium">&euro; {{ number_format($item->regelTotaal($deelnemers), 2, ',', '.') }}</div>
+                                <div class="text-xs text-gray-400">
+                                    @if ($item->isPerDeelnemer())
+                                        &euro; {{ number_format($item->kosten, 2, ',', '.') }} p.p. &times; {{ $deelnemers }}
+                                    @else
+                                        eenmalig
+                                    @endif
+                                </div>
                             </div>
                             @endif
                         </li>
@@ -185,7 +199,12 @@
                 </div>
                 @if ($programmaKosten > 0)
                 <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-between text-sm rounded-b-xl">
-                    <span class="font-semibold text-gray-700">Totaal programma</span>
+                    <span class="font-semibold text-gray-700">
+                        Totaal programma
+                        @if ($event->programma->contains(fn ($p) => $p->isPerDeelnemer() && $p->kosten !== null))
+                            <span class="font-normal text-xs text-gray-400 ml-1">(per deelnemer gerekend met {{ $deelnemers }} deelnemers)</span>
+                        @endif
+                    </span>
                     <span class="font-bold tabular-nums">&euro; {{ number_format($programmaKosten, 2, ',', '.') }}</span>
                 </div>
                 @endif

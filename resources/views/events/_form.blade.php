@@ -42,6 +42,14 @@
                    placeholder="Leeg = onbeperkt">
         </div>
         <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Verwacht aantal deelnemers</label>
+            <input type="number" name="aantal_deelnemers" min="0"
+                   value="{{ old('aantal_deelnemers', $event->aantal_deelnemers ?? '') }}"
+                   class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bb-green-600"
+                   placeholder="Leeg = max. deelnemers">
+            <p class="text-xs text-gray-400 mt-1">Hiermee worden kosten per deelnemer in het programma uitgerekend.</p>
+        </div>
+        <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Begroting</label>
             <div class="relative">
                 <span class="absolute left-3 top-2 text-gray-400 text-sm">&euro;</span>
@@ -128,17 +136,25 @@
                         <input type="time" :name="`programma[${i}][eind_tijd]`" x-model="item.eind_tijd" title="Eindtijd"
                                class="w-full border border-gray-300 rounded-lg px-2 py-2 text-sm">
                     </div>
-                    <div class="col-span-12 md:col-span-4">
+                    <div class="col-span-12 md:col-span-5">
                         <input type="text" :name="`programma[${i}][onderdeel]`" x-model="item.onderdeel"
                                placeholder="Onderdeel * (bijv. Ontvangst met koffie)"
                                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
                     </div>
-                    <div class="col-span-6 md:col-span-2">
+                    <div class="col-span-11 md:col-span-2">
                         <input type="text" :name="`programma[${i}][locatie]`" x-model="item.locatie"
                                placeholder="Locatie"
                                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
                     </div>
-                    <div class="col-span-5 md:col-span-1">
+                    <div class="col-span-1 flex items-center justify-center pt-1">
+                        <button type="button" @click="remove(i)" class="text-red-400 hover:text-red-600 text-xl leading-none">&times;</button>
+                    </div>
+                    <div class="col-span-12 md:col-span-6">
+                        <input type="text" :name="`programma[${i}][toelichting]`" x-model="item.toelichting"
+                               placeholder="Toelichting (optioneel)"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <div class="col-span-5 md:col-span-2">
                         <div class="relative">
                             <span class="absolute left-2 top-2 text-gray-400 text-sm">&euro;</span>
                             <input type="number" :name="`programma[${i}][kosten]`" x-model="item.kosten"
@@ -146,13 +162,21 @@
                                    class="w-full border border-gray-300 rounded-lg pl-6 pr-2 py-2 text-sm text-right">
                         </div>
                     </div>
-                    <div class="col-span-1 flex items-center justify-center pt-1">
-                        <button type="button" @click="remove(i)" class="text-red-400 hover:text-red-600 text-xl leading-none">&times;</button>
+                    <div class="col-span-7 md:col-span-2">
+                        <select :name="`programma[${i}][kosten_type]`" x-model="item.kosten_type" title="Soort kosten"
+                                class="w-full border border-gray-300 rounded-lg px-2 py-2 text-sm">
+                            <option value="eenmalig">Eenmalig</option>
+                            <option value="per_deelnemer">Per deelnemer</option>
+                        </select>
                     </div>
-                    <div class="col-span-12">
-                        <input type="text" :name="`programma[${i}][toelichting]`" x-model="item.toelichting"
-                               placeholder="Toelichting (optioneel)"
-                               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                    <div class="col-span-12 md:col-span-2 text-right text-sm pt-2 tabular-nums">
+                        <template x-if="item.kosten !== '' && item.kosten !== null">
+                            <div>
+                                <span x-show="item.kosten_type === 'per_deelnemer'" class="text-xs text-gray-400"
+                                      x-text="'× ' + deelnemers + ' ='"></span>
+                                <span class="font-semibold text-gray-800" x-text="'€ ' + euro(regelTotaal(item))"></span>
+                            </div>
+                        </template>
                     </div>
                 </div>
             </div>
@@ -164,8 +188,12 @@
         </template>
 
         <template x-if="items.length > 0">
-            <div class="flex justify-end pt-2 border-t border-gray-100 text-sm font-semibold text-gray-700">
-                Kosten programma: &euro; <span x-text="totalFormatted()" class="ml-1"></span>
+            <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-gray-100 text-sm">
+                <span class="text-xs text-gray-400" x-show="heeftPerDeelnemer()">
+                    Kosten per deelnemer gerekend met <strong x-text="deelnemers"></strong> deelnemers
+                    <span x-show="deelnemers === 0" class="text-orange-500">— vul het verwachte aantal deelnemers in</span>
+                </span>
+                <span class="ml-auto font-semibold text-gray-700">Kosten programma: &euro; <span x-text="totalFormatted()" class="ml-1"></span></span>
             </div>
         </template>
     </div>
@@ -322,6 +350,7 @@
                     'locatie'     => $p->locatie ?? '',
                     'toelichting' => $p->toelichting ?? '',
                     'kosten'      => $p->kosten ?? '',
+                    'kosten_type' => $p->kosten_type ?? 'eenmalig',
                 ];
             }
         }
@@ -338,11 +367,28 @@ function programmaForm() {
         return dt.toISOString().slice(0, 10);
     };
     let volgnummer = 0;
-    const metId = (p) => ({ ...p, _id: ++volgnummer });
-    const leeg = (datum) => metId({ datum, start_tijd: '', eind_tijd: '', onderdeel: '', locatie: '', toelichting: '', kosten: '' });
+    const metId = (p) => ({ kosten_type: 'eenmalig', ...p, _id: ++volgnummer });
+    // Verwacht aantal deelnemers, anders het maximum (zelfde regel als op de server).
+    const leesDeelnemers = () => {
+        const verwacht = document.querySelector('[name=aantal_deelnemers]')?.value ?? '';
+        const max = document.querySelector('[name=max_attendees]')?.value ?? '';
+        return parseInt(verwacht !== '' ? verwacht : max) || 0;
+    };
+    const leeg = (datum) => metId({ datum, start_tijd: '', eind_tijd: '', onderdeel: '', locatie: '', toelichting: '', kosten: '', kosten_type: 'eenmalig' });
     return {
         items: @json(array_values($initialProgramma)).map(metId),
         handleActief: null, // index waarvan het greepje is vastgepakt
+        deelnemers: leesDeelnemers(),
+        init() {
+            ['aantal_deelnemers', 'max_attendees'].forEach(n => document.querySelector(`[name=${n}]`)
+                ?.addEventListener('input', () => { this.deelnemers = leesDeelnemers(); }));
+        },
+        regelTotaal(p) {
+            const k = parseFloat(p.kosten) || 0;
+            return p.kosten_type === 'per_deelnemer' ? k * this.deelnemers : k;
+        },
+        heeftPerDeelnemer() { return this.items.some(p => p.kosten_type === 'per_deelnemer' && p.kosten !== ''); },
+        euro(b) { return b.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
         dragFrom: null,
         overIndex: null,
         overAfter: false,
@@ -407,8 +453,7 @@ function programmaForm() {
             this.overAfter = false;
         },
         totalFormatted() {
-            const t = this.items.reduce((s, p) => s + (parseFloat(p.kosten) || 0), 0);
-            return t.toFixed(2).replace('.', ',');
+            return this.euro(this.items.reduce((s, p) => s + this.regelTotaal(p), 0));
         },
     };
 }

@@ -6,6 +6,7 @@
     $euro = fn ($b) => '€ '.number_format((float) $b, 2, ',', '.');
     $meerdereDagen = $programmaPerDag->count() > 1 || $event->isMeerdaags();
     $kolommen = $metKosten ? 4 : 3;
+    $deelnemers = $event->deelnemersVoorKosten();
 @endphp
 <!DOCTYPE html>
 <html lang="nl">
@@ -71,7 +72,8 @@
                     {{ ucfirst(\Illuminate\Support\Carbon::parse($dag)->translatedFormat('l j F Y')) }}
                 </td>
                 @if ($metKosten)
-                <td class="r">{{ $items->sum('kosten') > 0 ? $euro($items->sum('kosten')) : '' }}</td>
+                @php $dagKosten = $event->programmaKosten($items); @endphp
+                <td class="r">{{ $dagKosten > 0 ? $euro($dagKosten) : '' }}</td>
                 @endif
             </tr>
             @foreach ($items as $item)
@@ -87,14 +89,30 @@
                 </td>
                 <td class="locatie">{{ $item->locatie }}</td>
                 @if ($metKosten)
-                <td class="r">{{ $item->kosten !== null ? $euro($item->kosten) : '' }}</td>
+                <td class="r">
+                    @if ($item->kosten !== null)
+                        {{ $euro($item->regelTotaal($deelnemers)) }}
+                        <div class="klein">
+                            @if ($item->isPerDeelnemer())
+                                {{ $euro($item->kosten) }} p.p. × {{ $deelnemers }}
+                            @else
+                                eenmalig
+                            @endif
+                        </div>
+                    @endif
+                </td>
                 @endif
             </tr>
             @endforeach
         @endforeach
         @if ($metKosten)
         <tr class="totaal">
-            <td colspan="3">Totaal programma</td>
+            <td colspan="3">
+                Totaal programma
+                @if ($event->programma->contains(fn ($p) => $p->isPerDeelnemer() && $p->kosten !== null))
+                    <span class="klein" style="font-weight:normal">(per deelnemer gerekend met {{ $deelnemers }} deelnemers)</span>
+                @endif
+            </td>
             <td class="r">{{ $euro($event->totalProgrammaKosten()) }}</td>
         </tr>
         @endif

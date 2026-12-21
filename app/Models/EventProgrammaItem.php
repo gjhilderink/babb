@@ -17,8 +17,31 @@ class EventProgrammaItem extends Model
         'locatie',
         'toelichting',
         'kosten',
+        'kosten_type',
         'volgorde',
     ];
+
+    public const KOSTEN_TYPES = [
+        'eenmalig'      => 'Eenmalig',
+        'per_deelnemer' => 'Per deelnemer',
+    ];
+
+    public function isPerDeelnemer(): bool
+    {
+        return $this->kosten_type === 'per_deelnemer';
+    }
+
+    /** Kosten van deze regel: eenmalig bedrag, of bedrag × aantal deelnemers. */
+    public function regelTotaal(int $deelnemers): ?float
+    {
+        if ($this->kosten === null) {
+            return null;
+        }
+
+        return $this->isPerDeelnemer()
+            ? (float) $this->kosten * $deelnemers
+            : (float) $this->kosten;
+    }
 
     protected $casts = [
         'datum'  => 'date',
