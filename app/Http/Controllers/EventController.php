@@ -9,9 +9,11 @@ use App\Models\EventProgrammaItem;
 use App\Models\EventTask;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -144,16 +146,38 @@ class EventController extends Controller
     /** Programma als PDF, inline geopend zodat het direct af te drukken is. Met ?kosten=1 inclusief kosten. */
     public function programmaPdf(Request $request, Event $event): Response
     {
-        $event->load('programma');
+        $event->load(['programma', 'tasks']);
         $metKosten = $request->boolean('kosten');
 
         $pdf = Pdf::loadView('events.programma_pdf', [
             'event'           => $event,
             'programmaPerDag' => $event->programma->groupBy(fn ($p) => $p->datum->format('Y-m-d')),
             'metKosten'       => $metKosten,
+            'openTaken'       => $event->tasks->whereIn('status', ['open', 'bezig'])->values(),
         ])->setPaper('a4');
 
         return $pdf->stream('programma-'.Str::slug($event->title).'.pdf');
+    }
+
+    /** Nieuwe volgorde (en eventueel dag) van programma-onderdelen, na slepen op de detailpagina. */
+    public function updateProgrammaVolgorde(Request $request, Event $event): JsonResponse
+    {
+        $data = $request->validate([
+            'items'         => 'required|array',
+            'items.*.id'    => 'required|integer',
+            'items.*.datum' => 'required|date',
+        ]);
+
+        DB::transaction(function () use ($data, $event) {
+            foreach (array_values($data['items']) as $volgorde => $item) {
+                // Filter op event_id: onderdelen van een ander evenement worden genegeerd.
+                EventProgrammaItem::whereKey($item['id'])
+                    ->where('event_id', $event->id)
+                    ->update(['volgorde' => $volgorde, 'datum' => $item['datum']]);
+            }
+        });
+
+        return response()->json(['ok' => true]);
     }
 
     public function destroy(Event $event): RedirectResponse

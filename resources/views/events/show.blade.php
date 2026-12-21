@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 @section('title', $event->title . ' – BABB Portaal')
 
 @section('content')
@@ -100,15 +100,15 @@
                         Kosten: &euro; {{ number_format($programmaKosten, 2, ',', '.') }}
                     </span>
                     @endif
-                    @if ($programmaPerDag->isNotEmpty())
+                    @if ($programmaPerDag->isNotEmpty() || $event->openTasksCount() > 0)
                     <a href="{{ route('events.programma-pdf', $event) }}" target="_blank"
                        class="text-xs border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium px-3 py-1.5 rounded-lg"
-                       title="Programma zonder kosten, bijv. voor deelnemers">
+                       title="Programma en openstaande taken, zonder kosten">
                         &#128438; PDF
                     </a>
                     <a href="{{ route('events.programma-pdf', [$event, 'kosten' => 1]) }}" target="_blank"
                        class="text-xs border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium px-3 py-1.5 rounded-lg"
-                       title="Programma inclusief kosten per onderdeel">
+                       title="Programma en openstaande taken, inclusief kosten per onderdeel">
                         &#128438; PDF met kosten
                     </a>
                     @endif
@@ -122,9 +122,17 @@
                     @endacl
                 </p>
             @else
+                @php $kanSlepen = \App\Services\AclService::allowed('events.manage'); @endphp
+                <div id="programma-lijst" data-url="{{ route('events.programma-volgorde', $event) }}">
+                @if ($kanSlepen)
+                <p class="px-5 pt-2 text-xs text-gray-400">
+                    Versleep een onderdeel aan het greepje (&#8942;&#8942;) of gebruik &#9650;/&#9660; om de volgorde of dag te wijzigen.
+                    <span id="programma-status" class="ml-2 font-medium text-bb-green-700"></span>
+                </p>
+                @endif
                 @foreach ($programmaPerDag as $dag => $items)
                 @php $dagKosten = (float) $items->sum('kosten'); @endphp
-                <div class="{{ ! $loop->first ? 'border-t border-gray-200' : '' }}">
+                <div class="{{ ! $loop->first ? 'border-t border-gray-200' : '' }}" data-dag>
                     <div class="px-5 py-3 bg-green-50 border-b-2 border-bb-green-600 flex justify-between items-center gap-3">
                         <div class="flex items-center gap-2">
                             @if ($programmaPerDag->count() > 1 || $event->isMeerdaags())
@@ -138,9 +146,16 @@
                         <span class="text-sm text-gray-600">&euro; {{ number_format($dagKosten, 2, ',', '.') }}</span>
                         @endif
                     </div>
-                    <ul class="divide-y divide-gray-100">
+                    <ul class="divide-y divide-gray-100 min-h-[2.5rem]" data-datum="{{ $dag }}">
                         @foreach ($items as $item)
-                        <li class="px-5 py-3 flex gap-4">
+                        <li class="px-5 py-3 flex gap-4 bg-white" data-id="{{ $item->id }}">
+                            @if ($kanSlepen)
+                            <div class="flex flex-col items-center justify-center gap-1 -ml-2 shrink-0 select-none">
+                                <button type="button" data-omhoog title="Omhoog" class="text-gray-300 hover:text-gray-700 text-[10px] leading-none px-1">&#9650;</button>
+                                <span data-greep title="Slepen om te verplaatsen" class="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-700 leading-none px-1">&#8942;&#8942;</span>
+                                <button type="button" data-omlaag title="Omlaag" class="text-gray-300 hover:text-gray-700 text-[10px] leading-none px-1">&#9660;</button>
+                            </div>
+                            @endif
                             <div class="w-24 shrink-0 text-sm font-medium text-gray-700 tabular-nums">
                                 @if ($item->startTijdKort())
                                     {{ $item->startTijdKort() }}@if ($item->eindTijdKort()) – {{ $item->eindTijdKort() }}@endif
@@ -167,6 +182,7 @@
                     </ul>
                 </div>
                 @endforeach
+                </div>
                 @if ($programmaKosten > 0)
                 <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-between text-sm rounded-b-xl">
                     <span class="font-semibold text-gray-700">Totaal programma</span>
@@ -389,5 +405,106 @@
         </div>
     </div>
 </div>
+@acl('events.manage')
+<script>
+// Programma verslepen op de detailpagina. Na een wijziging wordt de nieuwe
+// volgorde (en dag) opgeslagen en de pagina herladen voor tijden/subtotalen.
+(() => {
+    const lijst = document.getElementById('programma-lijst');
+    if (!lijst) return;
+    const status = document.getElementById('programma-status');
+    let gesleept = null, beginVolgorde = '';
+
+    const volgorde = () => [...lijst.querySelectorAll('li[data-id]')]
+        .map(li => ({ id: Number(li.dataset.id), datum: li.closest('ul[data-datum]').dataset.datum }));
+
+    const opslaan = () => {
+        status.textContent = 'Opslaan…';
+        fetch(lijst.dataset.url, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': @json(csrf_token()),
+            },
+            body: JSON.stringify({ items: volgorde() }),
+        }).then(r => {
+            if (!r.ok) throw new Error(r.status);
+            location.reload();
+        }).catch(() => {
+            status.textContent = 'Opslaan mislukt, herlaad de pagina.';
+            status.classList.replace('text-bb-green-700', 'text-red-600');
+        });
+    };
+
+    // Alleen via het greepje slepen, zodat tekst selecteren blijft werken.
+    lijst.addEventListener('mousedown', e => {
+        const greep = e.target.closest('[data-greep]');
+        if (greep) greep.closest('li').draggable = true;
+    });
+    lijst.addEventListener('mouseup', e => {
+        const li = e.target.closest('li[data-id]');
+        if (li && !gesleept) li.draggable = false;
+    });
+
+    lijst.addEventListener('dragstart', e => {
+        const li = e.target.closest('li[data-id]');
+        if (!li || !li.draggable) return;
+        gesleept = li;
+        beginVolgorde = JSON.stringify(volgorde());
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', li.dataset.id); // nodig voor Firefox
+        requestAnimationFrame(() => li.classList.add('opacity-40'));
+    });
+
+    lijst.addEventListener('dragover', e => {
+        if (!gesleept) return;
+        e.preventDefault();
+        const doel = e.target.closest('li[data-id]');
+        if (doel && doel !== gesleept) {
+            const r = doel.getBoundingClientRect();
+            e.clientY > r.top + r.height / 2 ? doel.after(gesleept) : doel.before(gesleept);
+            return;
+        }
+        // Boven de dagkop: als eerste onderdeel van die dag plaatsen.
+        const dag = !doel && e.target.closest('[data-dag]');
+        if (dag) {
+            const ul = dag.querySelector('ul[data-datum]');
+            if (ul.firstElementChild !== gesleept) ul.prepend(gesleept);
+        }
+    });
+
+    lijst.addEventListener('drop', e => { if (gesleept) e.preventDefault(); });
+
+    lijst.addEventListener('dragend', () => {
+        if (!gesleept) return;
+        gesleept.classList.remove('opacity-40');
+        gesleept.draggable = false;
+        gesleept = null;
+        if (JSON.stringify(volgorde()) !== beginVolgorde) opslaan();
+    });
+
+    // Omhoog/omlaag, ook over de grens van een dag heen.
+    lijst.addEventListener('click', e => {
+        const knop = e.target.closest('[data-omhoog], [data-omlaag]');
+        if (!knop) return;
+        const li = knop.closest('li[data-id]');
+        const ul = li.parentElement;
+        const dagen = [...lijst.querySelectorAll('ul[data-datum]')];
+        const d = dagen.indexOf(ul);
+        if (knop.hasAttribute('data-omhoog')) {
+            if (li.previousElementSibling) li.previousElementSibling.before(li);
+            else if (d > 0) dagen[d - 1].append(li);
+            else return;
+        } else {
+            if (li.nextElementSibling) li.nextElementSibling.after(li);
+            else if (d < dagen.length - 1) dagen[d + 1].prepend(li);
+            else return;
+        }
+        opslaan();
+    });
+})();
+</script>
+@endacl
 @endsection
 

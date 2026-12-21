@@ -59,6 +59,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('event-costs/{cost}/receipt', [EventController::class, 'deleteReceipt'])->name('event-costs.receipt.delete');
             Route::post('events/{event}/mail-declaratie', [EventController::class, 'mailDeclaratie'])->name('events.mail-declaratie');
             Route::get('events/{event}/programma-pdf', [EventController::class, 'programmaPdf'])->name('events.programma-pdf');
+            Route::patch('events/{event}/programma-volgorde', [EventController::class, 'updateProgrammaVolgorde'])->name('events.programma-volgorde');
         });
 
         Route::resource('meetings', MeetingController::class);

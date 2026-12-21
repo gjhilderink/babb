@@ -1,6 +1,6 @@
 {{--
     PDF: programma van een evenement, per dag. Met $metKosten ook de kosten
-    per onderdeel, per dag en in totaal.
+    per onderdeel, per dag en in totaal. Daaronder de openstaande taken.
 --}}
 @php
     $euro = fn ($b) => '€ '.number_format((float) $b, 2, ',', '.');
@@ -32,6 +32,11 @@
         .r { text-align: right; white-space: nowrap; }
         .totaal td { font-weight: bold; border-top: 2px solid #d1d5db; border-bottom: none; padding-top: 9px; }
         .leeg { color: #9ca3af; font-style: italic; margin-top: 18px; }
+        .taken-kop { font-size: 14px; color: #3d6e13; margin: 28px 0 0; padding-bottom: 4px; border-bottom: 2px solid #5ea31f; }
+        .taken { margin-top: 0; }
+        .taken th { background: #f9fafb; text-align: left; padding: 6px 8px; font-size: 10px; color: #6b7280; font-weight: 600; border-bottom: 1px solid #e5e7eb; }
+        .vinkje { display: inline-block; width: 9px; height: 9px; border: 1px solid #6b7280; }
+        .te-laat { color: #dc2626; font-weight: bold; }
         .footer { margin-top: 24px; color: #9ca3af; font-size: 9px; }
     </style>
 </head>
@@ -93,6 +98,37 @@
             <td class="r">{{ $euro($event->totalProgrammaKosten()) }}</td>
         </tr>
         @endif
+    </table>
+    @endif
+
+    {{-- Openstaande taken --}}
+    <h2 class="taken-kop">Openstaande taken ({{ $openTaken->count() }})</h2>
+    @if ($openTaken->isEmpty())
+        <div class="leeg">Er zijn geen openstaande taken.</div>
+    @else
+    <table class="taken">
+        <thead>
+            <tr>
+                <th style="width:18px"></th>
+                <th>Taak</th>
+                <th>Wie</th>
+                <th>Deadline</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach ($openTaken as $taak)
+            <tr>
+                <td><span class="vinkje"></span></td>
+                <td>{{ $taak->description }}</td>
+                <td>{{ $taak->assigned_to ?: '—' }}</td>
+                <td class="{{ $taak->due_date?->isPast() ? 'te-laat' : '' }}" style="white-space:nowrap">
+                    {{ $taak->due_date ? $taak->due_date->translatedFormat('D j M Y') : '—' }}
+                </td>
+                <td>{{ ucfirst($taak->status) }}</td>
+            </tr>
+            @endforeach
+        </tbody>
     </table>
     @endif
 
