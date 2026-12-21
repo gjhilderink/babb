@@ -16,15 +16,26 @@ class EventController extends Controller
 {
     public function index(Request $request): View
     {
+        $archiefStatussen = ['afgerond', 'geannuleerd'];
+        $archief = $request->boolean('archief');
+
         $events = Event::withCount('tasks')
             ->with('costs')
-            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+            ->when(
+                $request->status,
+                fn ($q, $s) => $q->where('status', $s),
+                fn ($q) => $archief
+                    ? $q->whereIn('status', $archiefStatussen)
+                    : $q->whereNotIn('status', $archiefStatussen)
+            )
             ->when($request->search, fn ($q, $s) => $q->where('title', 'like', "%$s%"))
-            ->orderBy('event_date', 'asc')
+            ->orderBy('event_date', $archief ? 'desc' : 'asc')
             ->paginate(25)
             ->withQueryString();
 
-        return view('events.index', compact('events'));
+        $archiefCount = Event::whereIn('status', $archiefStatussen)->count();
+
+        return view('events.index', compact('events', 'archief', 'archiefCount'));
     }
 
     public function create(): View

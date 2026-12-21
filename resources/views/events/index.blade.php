@@ -3,26 +3,47 @@
 
 @section('content')
 <div class="flex justify-between items-center mb-6">
-    <h1 class="text-2xl font-bold text-gray-900">Evenementen</h1>
-    @acl('events.manage')
-    <a href="{{ route('events.create') }}"
-       class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
-        + Nieuw evenement
-    </a>
-    @endacl
+    <h1 class="text-2xl font-bold text-gray-900">
+        Evenementen
+        @if ($archief)
+            <span class="text-base font-normal text-gray-500">— afgerond &amp; geannuleerd</span>
+        @endif
+    </h1>
+    <div class="flex flex-wrap gap-2 justify-end">
+        @if ($archief)
+            <a href="{{ route('events.index') }}"
+               class="border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg">
+                &larr; Actuele evenementen
+            </a>
+        @else
+            <a href="{{ route('events.index', ['archief' => 1]) }}"
+               class="border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg">
+                Afgerond &amp; geannuleerd ({{ $archiefCount }})
+            </a>
+        @endif
+        @acl('events.manage')
+        <a href="{{ route('events.create') }}"
+           class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm font-medium px-4 py-2 rounded-lg">
+            + Nieuw evenement
+        </a>
+        @endacl
+    </div>
 </div>
 
 <form method="GET" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6 flex flex-wrap gap-3">
+    @if ($archief)
+        <input type="hidden" name="archief" value="1">
+    @endif
     <input type="text" name="search" value="{{ request('search') }}" placeholder="Zoek op naam..."
            class="flex-1 min-w-48 border border-gray-300 rounded-lg px-3 py-2 text-sm">
     <select name="status" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
         <option value="">Alle statussen</option>
-        @foreach (['concept' => 'Concept', 'bevestigd' => 'Bevestigd', 'afgerond' => 'Afgerond', 'geannuleerd' => 'Geannuleerd'] as $val => $label)
+        @foreach ($archief ? ['afgerond' => 'Afgerond', 'geannuleerd' => 'Geannuleerd'] : ['concept' => 'Concept', 'bevestigd' => 'Bevestigd'] as $val => $label)
             <option value="{{ $val }}" @selected(request('status') === $val)>{{ $label }}</option>
         @endforeach
     </select>
     <button type="submit" class="bg-bb-green-600 hover:bg-bb-green-700 text-white text-sm px-4 py-2 rounded-lg">Zoeken</button>
-    <a href="{{ route('events.index') }}" class="text-sm text-gray-500 px-3 py-2 hover:text-gray-800">Wis filters</a>
+    <a href="{{ route('events.index', $archief ? ['archief' => 1] : []) }}" class="text-sm text-gray-500 px-3 py-2 hover:text-gray-800">Wis filters</a>
 </form>
 
 <div class="space-y-4">
@@ -105,10 +126,14 @@
     </div>
     @empty
     <div class="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-400">
-        Nog geen evenementen.
+        @if ($archief)
+        Geen afgeronde of geannuleerde evenementen gevonden.
+        @else
+        Geen actuele evenementen.
         @acl('events.manage')
-        <a href="{{ route('events.create') }}" class="text-bb-green-600 hover:underline ml-1">Maak het eerste evenement aan.</a>
+        <a href="{{ route('events.create') }}" class="text-bb-green-600 hover:underline ml-1">Maak een evenement aan.</a>
         @endacl
+        @endif
     </div>
     @endforelse
 </div>
