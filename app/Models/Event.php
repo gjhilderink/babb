@@ -40,11 +40,11 @@ class Event extends Model
 
     public function programma()
     {
+        // Per dag in de volgorde zoals in het formulier gesleept.
         return $this->hasMany(EventProgrammaItem::class)
             ->orderBy('datum')
-            ->orderByRaw('start_tijd IS NULL')
-            ->orderBy('start_tijd')
-            ->orderBy('volgorde');
+            ->orderBy('volgorde')
+            ->orderBy('id');
     }
 
     public function totalProgrammaKosten(): float

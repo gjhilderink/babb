@@ -75,11 +75,36 @@
             <button type="button" @click="addVolgendeDag()" class="text-sm text-bb-green-600 hover:text-bb-green-800 font-medium">+ Volgende dag</button>
         </div>
     </div>
-    <p class="text-xs text-gray-400 mb-4">Het tijdschema, ook over meerdere dagen. Bij het opslaan wordt het programma per dag op tijd gesorteerd.</p>
+    <p class="text-xs text-gray-400 mb-4">Het tijdschema, ook over meerdere dagen. Versleep een onderdeel aan het greepje (&#8942;&#8942;) om de volgorde te wijzigen; sleep je het tussen onderdelen van een andere dag, dan verhuist het naar die dag.</p>
 
-    <div class="space-y-3">
-        <template x-for="(item, i) in items" :key="i">
-            <div class="border border-gray-200 rounded-lg p-3 bg-gray-50">
+    <div class="space-y-3" @dragend="dragEnd()">
+        <template x-for="(item, i) in items" :key="item._id">
+            <div class="relative border rounded-lg p-3 pl-9 bg-gray-50 transition-opacity"
+                 :class="{
+                     'opacity-40': dragFrom === i,
+                     'border-gray-200': overIndex !== i,
+                     'border-bb-green-600': overIndex === i,
+                 }"
+                 :draggable="handleActief === i"
+                 @dragstart="dragStart($event, i)"
+                 @dragover.prevent="dragOver($event, i)"
+                 @drop.prevent="drop()">
+                {{-- Invoegpositie --}}
+                <div x-show="overIndex === i && dragFrom !== null" x-cloak
+                     class="absolute left-0 right-0 h-1 bg-bb-green-600 rounded-full pointer-events-none"
+                     :class="overAfter ? '-bottom-2' : '-top-2'"></div>
+
+                {{-- Greep + omhoog/omlaag --}}
+                <div class="absolute left-1.5 top-2 bottom-2 flex flex-col items-center justify-between">
+                    <button type="button" @click="move(i, -1)" :disabled="i === 0" title="Omhoog"
+                            class="text-gray-400 hover:text-gray-700 disabled:opacity-20 text-xs leading-none px-1">&#9650;</button>
+                    <span class="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-700 select-none text-lg leading-none px-1"
+                          title="Slepen om te verplaatsen"
+                          @mousedown="handleActief = i" @mouseup="handleActief = null">&#8942;&#8942;</span>
+                    <button type="button" @click="move(i, 1)" :disabled="i === items.length - 1" title="Omlaag"
+                            class="text-gray-400 hover:text-gray-700 disabled:opacity-20 text-xs leading-none px-1">&#9660;</button>
+                </div>
+
                 <div class="grid grid-cols-12 gap-2 items-start">
                     <div class="col-span-12 md:col-span-2">
                         <input type="date" :name="`programma[${i}][datum]`" x-model="item.datum" title="Dag"
@@ -301,15 +326,61 @@ function programmaForm() {
         dt.setDate(dt.getDate() + 1);
         return dt.toISOString().slice(0, 10);
     };
-    const leeg = (datum) => ({ datum, start_tijd: '', eind_tijd: '', onderdeel: '', locatie: '', toelichting: '', kosten: '' });
+    let volgnummer = 0;
+    const metId = (p) => ({ ...p, _id: ++volgnummer });
+    const leeg = (datum) => metId({ datum, start_tijd: '', eind_tijd: '', onderdeel: '', locatie: '', toelichting: '', kosten: '' });
     return {
-        items: @json(array_values($initialProgramma)),
+        items: @json(array_values($initialProgramma)).map(metId),
+        handleActief: null, // index waarvan het greepje is vastgepakt
+        dragFrom: null,
+        overIndex: null,
+        overAfter: false,
         laatsteDag() {
             return this.items.length ? this.items[this.items.length - 1].datum : '';
         },
         add()            { this.items.push(leeg(this.laatsteDag() || startDag())); },
         addVolgendeDag() { this.items.push(leeg(volgendeDag(this.laatsteDag()))); },
         remove(i)        { this.items.splice(i, 1); },
+
+        /** Verplaats onderdeel `from` naar positie `to` en neem zo nodig de dag van de buren over. */
+        verplaats(from, to) {
+            if (to === from) return;
+            const [item] = this.items.splice(from, 1);
+            this.items.splice(to, 0, item);
+            const boven = this.items[to - 1], onder = this.items[to + 1];
+            const buurDag = boven?.datum || onder?.datum;
+            // Alleen van dag wisselen als het onderdeel echt tussen een andere dag terechtkomt.
+            if (buurDag && item.datum !== buurDag && (!boven || !onder || boven.datum === onder.datum || item.datum !== onder.datum)) {
+                item.datum = buurDag;
+            }
+        },
+        move(i, delta) {
+            const to = i + delta;
+            if (to >= 0 && to < this.items.length) this.verplaats(i, to);
+        },
+        dragStart(e, i) {
+            this.dragFrom = i;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(i)); // nodig voor Firefox
+        },
+        dragOver(e, i) {
+            if (this.dragFrom === null) return;
+            const r = e.currentTarget.getBoundingClientRect();
+            this.overIndex = i;
+            this.overAfter = e.clientY > r.top + r.height / 2;
+        },
+        drop() {
+            if (this.dragFrom !== null && this.overIndex !== null) {
+                let to = this.overIndex + (this.overAfter ? 1 : 0);
+                if (to > this.dragFrom) to--;
+                this.verplaats(this.dragFrom, to);
+            }
+            this.dragEnd();
+        },
+        dragEnd() {
+            this.dragFrom = this.overIndex = this.handleActief = null;
+            this.overAfter = false;
+        },
         totalFormatted() {
             const t = this.items.reduce((s, p) => s + (parseFloat(p.kosten) || 0), 0);
             return t.toFixed(2).replace('.', ',');
