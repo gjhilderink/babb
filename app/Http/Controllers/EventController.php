@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\EventCost;
 use App\Models\EventProgrammaItem;
 use App\Models\EventTask;
+use App\Models\Setting;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
@@ -154,9 +155,28 @@ class EventController extends Controller
             'programmaPerDag' => $event->programma->groupBy(fn ($p) => $p->datum->format('Y-m-d')),
             'metKosten'       => $metKosten,
             'openTaken'       => $event->tasks->whereIn('status', ['open', 'bezig'])->values(),
+            'logo'            => $this->logoBase64(),
         ])->setPaper('a4');
 
         return $pdf->stream('programma-'.Str::slug($event->title).'.pdf');
+    }
+
+    /**
+     * Logo als data-URI voor dompdf: het factuurlogo (bedoeld voor PDF's),
+     * anders het portaallogo. Null als er geen logo is ingesteld.
+     */
+    private function logoBase64(): ?string
+    {
+        foreach (['invoice_logo', 'logo'] as $sleutel) {
+            $pad = Setting::get($sleutel);
+            if ($pad && is_file(public_path($pad))) {
+                $volledig = public_path($pad);
+
+                return 'data:'.mime_content_type($volledig).';base64,'.base64_encode(file_get_contents($volledig));
+            }
+        }
+
+        return null;
     }
 
     /** Nieuwe volgorde (en eventueel dag) van programma-onderdelen, na slepen op de detailpagina. */

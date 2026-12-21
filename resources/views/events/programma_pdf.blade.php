@@ -16,6 +16,8 @@
     <style>
         @page { margin: 32px 40px; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1f2937; }
+        .logo { margin-bottom: 14px; }
+        .logo img { max-height: 60px; max-width: 200px; }
         h1 { font-size: 20px; margin: 0 0 4px; color: #4d8a18; }
         .sub { color: #6b7280; font-size: 11px; margin-bottom: 2px; }
         .beschrijving { margin: 10px 0 0; color: #374151; }
@@ -42,6 +44,9 @@
     </style>
 </head>
 <body>
+    @if ($logo)
+    <div class="logo"><img src="{{ $logo }}" alt="Logo"></div>
+    @endif
     <h1>{{ $event->title }}</h1>
     <div class="sub">
         @if ($event->isMeerdaags())
