@@ -96,7 +96,7 @@
             </div>
             <h2 class="text-lg font-semibold text-gray-800">Kleding</h2>
         </div>
-        <p class="text-sm text-gray-600 mb-2">Houd de voorraad clubkleding per maat bij.</p>
+        <p class="text-sm text-gray-600 mb-2">Houd de voorraad clubkleding per maat bij, via <em>Beheer → Kleding</em>.</p>
         <ul class="text-sm text-gray-600 space-y-1 list-disc list-inside ml-1">
             <li>Maak artikelen aan, bijvoorbeeld "Jas met logo" en "Jas zonder logo".</li>
             <li>Vul per maat (XS t/m 4XL) de voorraad in, direct in het overzicht of via Bewerken.</li>
@@ -173,7 +173,7 @@
             </div>
             <h2 class="text-lg font-semibold text-gray-800">Beheer <span class="text-xs font-normal text-bb-red-600 ml-1">(alleen admin)</span></h2>
         </div>
-        <p class="text-sm text-gray-600 mb-3">Het beheermenu is alleen zichtbaar voor administrators.</p>
+        <p class="text-sm text-gray-600 mb-3">Deze onderdelen van het beheermenu zijn alleen zichtbaar voor administrators. <em>Kleding</em> staat ook onder Beheer en is zichtbaar voor iedereen met het recht om de kledingvoorraad in te zien.</p>
         <div class="space-y-3">
             <div>
                 <p class="text-sm font-medium text-gray-700">Gebruikers</p>
